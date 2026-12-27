@@ -1,0 +1,3745 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Divit Rastogi — Clinical Bioinformatics &amp; Applied Molecular Biology</title>
+  <meta name="description" content="Divit Rastogi — B.E Biotechnology (Applied Molecular Biology) at BITS Pilani Dubai Campus. Aspiring Clinical Bioinformatician and Genomic Variant Scientist." />
+
+  <!-- Fonts: Mona Sans, Fraunces (Editorial Serif), JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=JetBrains+Mono:wght@300;400;500&family=Mona+Sans:ital,wght@0,200..800;1,200..700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Mona Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#050507',
+            charcoal: '#0c0c10',
+            graphite: '#14141a',
+            ash: '#8c8c96',
+            silver: '#e8e8ee',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js r128 for WebGL Fluid-Silk Shader & Interactive 3D Monogram -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-void: #050507;
+      --bg-surface: #0b0b0f;
+      --bg-card: rgba(16, 16, 22, 0.72);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f4f4f8;
+      --text-muted: #8a8a95;
+      --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+      --ease-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: "Mona Sans", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scrollbar-width: thin;
+      scrollbar-color: #2f2f38 #050507;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      overflow-x: clip;
+      position: relative;
+      selection-background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    ::selection {
+      background: rgba(240, 240, 248, 0.2);
+      color: #ffffff;
+    }
+
+    /* Subtle dark scrollbar for easy mouse dragging */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050507;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272730;
+      border-radius: 999px;
+      border: 2px solid #050507;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #464655;
+    }
+
+    /* Fixed Background Layers (WebGL Fluid-Silk + Very Dim 3D Bokeh DNA) */
+    #webgl-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #dna-bokeh-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.44;
+      mix-blend-mode: screen;
+    }
+
+    /* Subtle Architectural Film Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+    }
+
+    /* Tactile Scroll Velocity Edge Halo */
+    #scroll-velocity-halo {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: inset 0 42px 72px -34px rgba(215, 218, 232, 0.16),
+                  inset 0 -42px 72px -34px rgba(215, 218, 232, 0.16);
+      will-change: opacity;
+    }
+
+    /* Main Content Layer */
+    #app-shell {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Top Scroll Progress Hairline (GPU scaleX) */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      z-index: 70;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(160, 160, 175, 0.35), rgba(248, 248, 252, 0.92));
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Custom Precision Cursor (Hollow Translucent Ring — Never Obstructs Text) */
+    #cursor-dot,
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 9999px;
+      will-change: transform, opacity;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    #cursor-dot {
+      width: 6px;
+      height: 6px;
+      margin: -3px 0 0 -3px;
+      background: rgba(244, 244, 248, 0.92);
+    }
+
+    #cursor-ring {
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border: 1px solid rgba(235, 235, 245, 0.34);
+      background: transparent;
+      transition: width 0.28s var(--ease-expo), height 0.28s var(--ease-expo),
+                  margin 0.28s var(--ease-expo), border-color 0.25s ease,
+                  background-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    body.cursor-hover #cursor-ring {
+      width: 52px;
+      height: 52px;
+      margin: -26px 0 0 -26px;
+      border-color: rgba(244, 244, 248, 0.65);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #cursor-dot, #cursor-ring {
+        display: none !important;
+      }
+    }
+
+    /* Slash-Matrix Preloader & Route Transition Curtain */
+    #transition-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: #060609;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.85s var(--ease-expo), opacity 0.55s ease;
+      pointer-events: all;
+    }
+
+    #transition-curtain.is-hidden {
+      transform: translate3d(0, -104%, 0);
+      pointer-events: none;
+    }
+
+    #transition-curtain.is-entering {
+      transform: translate3d(0, 0, 0);
+      pointer-events: all;
+    }
+
+    .slash-row {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(11px, 1.3vw, 15px);
+      line-height: 1.55;
+      letter-spacing: 0.28em;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.085);
+      user-select: none;
+    }
+
+    .slash-row.is-lit {
+      color: rgba(240, 240, 248, 0.48);
+    }
+
+    /* Project Zoom Portal Overlay */
+    #project-zoom-overlay {
+      position: fixed;
+      z-index: 9985;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(145deg, #101016, #07070a);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      transition: top 0.52s var(--ease-expo), left 0.52s var(--ease-expo),
+                  width 0.52s var(--ease-expo), height 0.52s var(--ease-expo),
+                  border-radius 0.52s var(--ease-expo), opacity 0.3s ease;
+    }
+
+    /* Morphing 3-Bar Hamburger Button */
+    .hamburger-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(14, 14, 18, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s var(--ease-expo);
+    }
+
+    .hamburger-btn:hover {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(26, 26, 34, 0.92);
+    }
+
+    .hamburger-lines {
+      width: 18px;
+      height: 12px;
+      position: relative;
+    }
+
+    .hamburger-lines span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1.5px;
+      background: #f4f4f8;
+      border-radius: 2px;
+      transition: transform 0.42s var(--ease-expo), opacity 0.25s ease, top 0.42s var(--ease-expo), width 0.3s ease;
+    }
+
+    .hamburger-lines span:nth-child(1) { top: 0; }
+    .hamburger-lines span:nth-child(2) { top: 5px; width: 72%; }
+    .hamburger-lines span:nth-child(3) { top: 10px; }
+
+    .hamburger-btn:hover .hamburger-lines span:nth-child(2) {
+      width: 100%;
+    }
+
+    .hamburger-btn.is-open .hamburger-lines span:nth-child(1) {
+      top: 5px;
+      transform: rotate(45deg);
+    }
+
+    .hamburger-btn.is-open .hamburger-lines span:nth-child(2) {
+      opacity: 0;
+      transform: translateX(8px);
+    }
+
+    .hamburger-btn.is-open .hamburger-lines span:nth-child(3) {
+      top: 5px;
+      transform: rotate(-45deg);
+    }
+
+    /* Fullscreen Elastic Navigation Drawer */
+    #nav-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 3, 5, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #nav-drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(560px, 100vw);
+      height: 100vh;
+      z-index: 85;
+      background: #09090d;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      transform: translate3d(108%, 0, 0);
+      transition: transform 0.72s var(--ease-expo);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    #nav-drawer.is-open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    #drawer-curve-svg {
+      position: absolute;
+      top: 0;
+      left: -98px;
+      width: 100px;
+      height: 100%;
+      pointer-events: none;
+      fill: #09090d;
+    }
+
+    /* Dual-Layer Roll-Up Drawer Links */
+    .drawer-roll-link {
+      position: relative;
+      display: inline-flex;
+      overflow: hidden;
+      line-height: 1.08;
+      cursor: pointer;
+    }
+
+    .drawer-roll-link .roll-primary,
+    .drawer-roll-link .roll-secondary {
+      display: block;
+      transition: transform 0.52s var(--ease-expo);
+    }
+
+    .drawer-roll-link .roll-secondary {
+      position: absolute;
+      inset: 0;
+      transform: translate3d(0, 108%, 0);
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      color: #ffffff;
+    }
+
+    .drawer-roll-link:hover .roll-primary {
+      transform: translate3d(0, -108%, 0);
+    }
+
+    .drawer-roll-link:hover .roll-secondary {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Spinning Wireframe Globe in Hero Pill */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .globe-spin {
+      animation: spinSlow 14s linear infinite;
+    }
+
+    /* Hero Scroll Mouse Wheel Pulse */
+    @keyframes wheelPulse {
+      0%, 100% { transform: translateY(0); opacity: 0.9; }
+      60% { transform: translateY(6px); opacity: 0.25; }
+    }
+
+    .mouse-wheel-dot {
+      animation: wheelPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Hero Infinite Velocity-Reactive Marquee */
+    .marquee-viewport {
+      overflow: hidden;
+      width: 100%;
+      user-select: none;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    .marquee-chunk {
+      display: flex;
+      align-items: baseline;
+      gap: clamp(2rem, 5vw, 5rem);
+      padding-right: clamp(2rem, 5vw, 5rem);
+      font-size: clamp(3.4rem, 11.5vw, 10.2rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 0.94;
+      white-space: nowrap;
+    }
+
+    /* Magnetic Liquid-Dome Button */
+    .magnetic-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      will-change: transform;
+      transition: border-color 0.35s ease, color 0.35s ease;
+    }
+
+    .magnetic-btn .dome-fill {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 220%;
+      height: 220%;
+      border-radius: 50%;
+      background: #f4f4f8;
+      transform: translate(-50%, 0) scale(0.7);
+      transition: transform 0.62s var(--ease-expo);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .magnetic-btn:hover .dome-fill {
+      transform: translate(-50%, -62%) scale(1.1);
+    }
+
+    .magnetic-btn .btn-label {
+      position: relative;
+      z-index: 2;
+      transition: color 0.35s ease;
+    }
+
+    .magnetic-btn:hover .btn-label {
+      color: #050507;
+    }
+
+    /* Scroll-Scrubbed Intro Words (100% GPU Compositor) */
+    .scrub-word {
+      display: inline-block;
+      margin-right: 0.26em;
+      color: #f4f4f8;
+      opacity: 0.16;
+      transform: translate3d(0, 5px, 0);
+      will-change: opacity, transform;
+    }
+
+    /* Sticky 3-Frame Cinematic Chapter */
+    .cine-panel {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .cine-panel.is-front {
+      pointer-events: auto;
+    }
+
+    /* 2.5D Depth-Parallax Featured Cards */
+    .depth-card {
+      position: relative;
+      border-radius: 22px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      overflow: hidden;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .depth-card:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 28px 65px -24px rgba(0, 0, 0, 0.85);
+    }
+
+    .depth-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.085), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .depth-card:hover::after {
+      opacity: 1;
+    }
+
+    /* Quadruple-Layer Kinetic Rolling Work List */
+    .work-row {
+      position: relative;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .work-row:last-child {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .work-row:hover {
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .kinetic-title {
+      display: inline-flex;
+      flex-wrap: wrap;
+      line-height: 1.05;
+    }
+
+    .k-char {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      height: 1.12em;
+      vertical-align: top;
+    }
+
+    .k-char-stack {
+      display: flex;
+      flex-direction: column;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.62s var(--ease-expo);
+      transition-delay: calc(var(--ci, 0) * 18ms);
+    }
+
+    .work-row:hover .k-char-stack {
+      transform: translate3d(0, -75%, 0);
+    }
+
+    .k-layer {
+      display: block;
+      height: 1.12em;
+      line-height: 1.12em;
+    }
+
+    .k-layer.l-1 { color: #e4e4ec; }
+    .k-layer.l-2 {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(244, 244, 248, 0.7);
+    }
+    .k-layer.l-3 {
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      color: #a8a8b4;
+    }
+    .k-layer.l-4 { color: #ffffff; }
+
+    /* Spotlight Glass Panel */
+    .spotlight-card {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(13, 13, 18, 0.78);
+      overflow: hidden;
+      transition: border-color 0.35s ease, transform 0.45s var(--ease-expo);
+    }
+
+    .spotlight-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.065), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Smooth Reveal Observer */
+    .reveal-up {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 0.78s var(--ease-expo), transform 0.85s var(--ease-expo);
+      will-change: opacity, transform;
+    }
+
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Right-Edge Section Indicator Rail */
+    .rail-item {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      cursor: pointer;
+      color: rgba(160, 160, 174, 0.42);
+      transition: color 0.3s ease;
+    }
+
+    .rail-item:hover,
+    .rail-item.is-active {
+      color: #f4f4f8;
+    }
+
+    .rail-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(180, 180, 195, 0.28);
+      transition: transform 0.35s var(--ease-expo), background-color 0.3s ease;
+    }
+
+    .rail-item.is-active .rail-dot {
+      background: #ffffff;
+      transform: scale(1.65);
+    }
+
+    /* View Visibility */
+    .page-view {
+      display: none;
+    }
+
+    .page-view.is-active {
+      display: block;
+    }
+
+    /* Toast Notification */
+    #toast-box {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translate3d(-50%, 18px, 0);
+      z-index: 9995;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      background: rgba(20, 20, 26, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f4f4f8;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.45s var(--ease-expo);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    #toast-box.is-shown {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    /* Elastic Velocity Tilt Target */
+    .elastic-scroll-el {
+      will-change: transform;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Fixed WebGL Obsidian Liquid-Silk Stage -->
+  <canvas id="webgl-stage" aria-hidden="true"></canvas>
+
+  <!-- Very Dim, Softly Diffused 3D Bokeh DNA Helix Stage (<0.2ms/frame) -->
+  <canvas id="dna-bokeh-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Film Grain & Tactile Velocity Halo -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div id="scroll-velocity-halo" aria-hidden="true"></div>
+
+  <!-- Top Scroll Progress Hairline -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Custom Hollow Precision Cursor -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Project Zoom Transition Portal -->
+  <div id="project-zoom-overlay" aria-hidden="true"></div>
+
+  <!-- Toast Notification (No alert() used anywhere) -->
+  <div id="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- Slash-Matrix Preloader & Route Transition Curtain -->
+  <div id="transition-curtain" aria-label="Loading screen">
+    <div id="slash-matrix" class="flex flex-col items-center justify-center opacity-85 pointer-events-none"></div>
+    <div class="absolute inset-0 flex flex-col items-center justify-center z-10 px-6 text-center pointer-events-none">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="w-2 h-2 rounded-full bg-zinc-200 animate-pulse"></span>
+        <span id="curtain-route-label" class="font-mono text-xs tracking-[0.3em] uppercase text-zinc-300">DIVIT RASTOGI // SYSTEM</span>
+      </div>
+      <div id="curtain-counter" class="font-serif italic text-5xl sm:text-7xl font-light text-zinc-100 tabular-nums tracking-tight">00%</div>
+      <div class="mt-3 font-mono text-[10px] tracking-[0.26em] uppercase text-zinc-500">DUBAI, UAE &middot; APPLIED MOLECULAR BIOLOGY</div>
+    </div>
+  </div>
+
+  <!-- Navigation Drawer Backdrop & Elastic Curved Drawer -->
+  <div id="nav-drawer-backdrop" aria-hidden="true"></div>
+  <aside id="nav-drawer" aria-label="Site navigation">
+    <svg id="drawer-curve-svg" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path id="drawer-curve-path" d="M100,0 L100,1000 L100,1000 Q100,500 100,0 Z"></path>
+    </svg>
+    <canvas id="menu-field-canvas" class="absolute inset-0 w-full h-full opacity-45 pointer-events-none" aria-hidden="true"></canvas>
+
+    <div class="relative z-10 flex items-center justify-between px-7 sm:px-10 pt-8 pb-6 border-b border-white/10">
+      <span class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400">Navigation // Index</span>
+      <button id="drawer-close-btn" type="button" class="font-mono text-xs tracking-[0.2em] uppercase text-zinc-300 hover:text-white px-3 py-1.5 rounded-full border border-white/15 hover:border-white/40 transition-colors">
+        Close &times;
+      </button>
+    </div>
+
+    <nav class="relative z-10 flex flex-col gap-3 px-7 sm:px-10 py-8">
+      <button type="button" data-route="home" class="drawer-nav-trigger text-left text-4xl sm:text-5xl font-medium tracking-tight text-zinc-200">
+        <span class="drawer-roll-link">
+          <span class="roll-primary">Home</span>
+          <span class="roll-secondary">Home</span>
+        </span>
+      </button>
+      <button type="button" data-route="work" class="drawer-nav-trigger text-left text-4xl sm:text-5xl font-medium tracking-tight text-zinc-200">
+        <span class="drawer-roll-link">
+          <span class="roll-primary">Work &amp; Roles</span>
+          <span class="roll-secondary">Work &amp; Roles</span>
+        </span>
+      </button>
+      <button type="button" data-route="about" class="drawer-nav-trigger text-left text-4xl sm:text-5xl font-medium tracking-tight text-zinc-200">
+        <span class="drawer-roll-link">
+          <span class="roll-primary">About &amp; Bio</span>
+          <span class="roll-secondary">About &amp; Bio</span>
+        </span>
+      </button>
+      <button type="button" data-route="contact" class="drawer-nav-trigger text-left text-4xl sm:text-5xl font-medium tracking-tight text-zinc-200">
+        <span class="drawer-roll-link">
+          <span class="roll-primary">Contact</span>
+          <span class="roll-secondary">Contact</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="relative z-10 px-7 sm:px-10 py-7 border-t border-white/10 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-zinc-400">
+        <button type="button" class="copy-email-btn hover:text-white transition-colors underline underline-offset-4">divitrastogi04@gmail.com</button>
+        <a href="https://www.linkedin.com/in/divit-r-983767318/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">LinkedIn &nearr;</a>
+      </div>
+      <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+        <span>Dubai, United Arab Emirates</span>
+        <span class="live-dubai-clock tabular-nums">--:--:-- GST</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right-Edge Live Section Scroll Indicator Rail (Desktop Home Only) -->
+  <aside id="section-rail" class="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-4 select-none" aria-label="Section index">
+    <button type="button" data-jump="#hero-section" class="rail-item is-active font-mono text-[10px] tracking-[0.22em] uppercase">
+      <span>00 Intro</span><span class="rail-dot"></span>
+    </button>
+    <button type="button" data-jump="#intro-section" class="rail-item font-mono text-[10px] tracking-[0.22em] uppercase">
+      <span>01 Profile</span><span class="rail-dot"></span>
+    </button>
+    <button type="button" data-jump="#frames-section" class="rail-item font-mono text-[10px] tracking-[0.22em] uppercase">
+      <span>02 Focus</span><span class="rail-dot"></span>
+    </button>
+    <button type="button" data-jump="#featured-section" class="rail-item font-mono text-[10px] tracking-[0.22em] uppercase">
+      <span>03 Milestones</span><span class="rail-dot"></span>
+    </button>
+    <button type="button" data-jump="#timeline-section" class="rail-item font-mono text-[10px] tracking-[0.22em] uppercase">
+      <span>04 Ledger</span><span class="rail-dot"></span>
+    </button>
+    <button type="button" data-jump="#credentials-section" class="rail-item font-mono text-[10px] tracking-[0.22em] uppercase">
+      <span>05 Certs</span><span class="rail-dot"></span>
+    </button>
+  </aside>
+
+  <!-- Bottom-Right Floating Smooth Mouse Scroll Control Dock -->
+  <div id="scroll-control-dock" class="fixed bottom-5 right-5 z-50 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-zinc-950/90 border border-white/12 shadow-2xl">
+    <button id="scroll-mode-toggle" type="button" class="px-2.5 py-1 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase text-zinc-200 hover:bg-white/10 transition-colors" title="Toggle smooth mouse inertia">
+      Mouse: Smooth
+    </button>
+    <div class="hidden sm:flex items-center w-12 h-1 rounded-full bg-zinc-800 overflow-hidden mx-1" title="Live scroll momentum">
+      <div id="scroll-momentum-fill" class="h-full w-full origin-left bg-zinc-200 rounded-full" style="transform: scaleX(0);"></div>
+    </div>
+    <button id="scroll-step-down" type="button" class="w-7 h-7 rounded-full border border-white/10 hover:border-white/35 flex items-center justify-center text-xs text-zinc-200 hover:bg-white/10 transition-colors" aria-label="Scroll down" title="Scroll down">
+      &darr;
+    </button>
+    <button id="scroll-to-top" type="button" class="w-7 h-7 rounded-full border border-white/10 hover:border-white/35 flex items-center justify-center text-xs text-zinc-200 hover:bg-white/10 transition-colors" aria-label="Scroll to top" title="Back to top">
+      &uarr;
+    </button>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell">
+    <!-- Persistent Top Header -->
+    <header id="site-header" class="fixed top-0 left-0 right-0 z-50 transition-colors duration-300">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10 h-20 flex items-center justify-between">
+        <button type="button" data-route="home" class="nav-link-btn group flex items-center gap-3 text-left">
+          <span class="w-9 h-9 rounded-full border border-white/15 bg-zinc-900/80 flex items-center justify-center font-serif italic text-sm text-zinc-100 group-hover:border-white/45 transition-colors">
+            DR
+          </span>
+          <div class="leading-tight">
+            <div class="text-sm font-medium tracking-tight text-zinc-100">Divit Rastogi</div>
+            <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400">Molecular Biology &middot; Dubai</div>
+          </div>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-300">
+          <button type="button" data-route="work" class="nav-link-btn hover:text-white transition-colors relative py-1">Work</button>
+          <button type="button" data-route="about" class="nav-link-btn hover:text-white transition-colors relative py-1">About</button>
+          <button type="button" data-route="contact" class="nav-link-btn hover:text-white transition-colors relative py-1">Contact</button>
+          <a href="https://www.linkedin.com/in/divit-r-983767318/" target="_blank" rel="noopener noreferrer" class="px-4 py-1.5 rounded-full border border-white/15 hover:border-white/45 text-xs font-mono tracking-wider uppercase text-zinc-200 hover:text-white transition-colors">
+            LinkedIn &nearr;
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button id="hamburger-toggle" type="button" class="hamburger-btn" aria-label="Open navigation menu">
+            <div class="hamburger-lines">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: HOME                                                          -->
+    <!-- ===================================================================== -->
+    <main id="view-home" class="page-view is-active">
+      <!-- 00 / HERO SECTION -->
+      <section id="hero-section" class="relative min-h-screen flex flex-col justify-between pt-28 pb-10 overflow-hidden">
+        <div id="hero-parallax-inner" class="flex-1 flex flex-col justify-between will-change-transform">
+          <!-- Top Hero Meta Bar -->
+          <div class="max-w-7xl w-full mx-auto px-5 sm:px-10 flex flex-col lg:flex-row lg:items-end justify-between gap-10 mt-4 sm:mt-8">
+            <!-- Left Location Pill with Spinning Wireframe Globe -->
+            <div class="inline-flex items-center gap-4 pl-2 pr-5 py-2 rounded-full bg-zinc-900/75 border border-white/12 self-start">
+              <div class="w-10 h-10 rounded-full bg-zinc-950 border border-white/15 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-zinc-200 globe-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+                  <circle cx="12" cy="12" r="9.5"></circle>
+                  <ellipse cx="12" cy="12" rx="4.5" ry="9.5"></ellipse>
+                  <line x1="2.5" y1="12" x2="21.5" y2="12"></line>
+                  <path d="M4.2 7.5h15.6M4.2 16.5h15.6"></path>
+                </svg>
+              </div>
+              <div class="leading-tight">
+                <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400">Located in</div>
+                <div class="text-sm font-medium text-zinc-100">Dubai, United Arab Emirates</div>
+              </div>
+            </div>
+
+            <!-- Right Role Lockup -->
+            <div class="max-w-xl">
+              <div class="flex items-center gap-2.5 mb-3 text-zinc-400">
+                <svg class="w-4 h-4 text-zinc-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M7 7l10 10M17 7v10H7" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span class="font-mono text-[11px] tracking-[0.24em] uppercase">BITS Pilani Dubai Campus &middot; 2026&ndash;2030</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl lg:text-[2.65rem] font-normal tracking-tight leading-[1.15] text-zinc-100">
+                Aspiring <span class="font-serif italic text-white">Clinical Bioinformatician</span> &amp; Genomic Variant Scientist.
+              </h1>
+              <p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed">
+                B.E Biotechnology with specialization in Applied Molecular Biology &mdash; bridging wet-lab genetics, emergency clinical exposure, cloud compute, and technical product testing.
+              </p>
+            </div>
+          </div>
+
+          <!-- Center/Bottom Infinite Velocity-Reactive Marquee -->
+          <div class="my-10 sm:my-14">
+            <div class="marquee-viewport">
+              <div id="hero-marquee-track" class="marquee-track">
+                <div id="hero-marquee-chunk" class="marquee-chunk text-zinc-100">
+                  <span>Divit Rastogi</span>
+                  <span class="font-serif italic font-light text-zinc-500">&mdash;</span>
+                  <span>Divit Rastogi</span>
+                  <span class="font-serif italic font-light text-zinc-500">&mdash;</span>
+                </div>
+                <div class="marquee-chunk text-zinc-100" aria-hidden="true">
+                  <span>Divit Rastogi</span>
+                  <span class="font-serif italic font-light text-zinc-500">&mdash;</span>
+                  <span>Divit Rastogi</span>
+                  <span class="font-serif italic font-light text-zinc-500">&mdash;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Hero Action Bar -->
+          <div class="max-w-7xl w-full mx-auto px-5 sm:px-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <div class="flex items-center gap-6 font-mono text-[11px] tracking-[0.18em] uppercase text-zinc-400">
+              <span>Local Time &middot; <strong class="live-dubai-clock text-zinc-200 font-normal tabular-nums">--:--:-- GST</strong></span>
+              <span class="hidden sm:inline text-zinc-600">|</span>
+              <span class="hidden sm:inline">Minor Track: Genomics</span>
+            </div>
+
+            <button id="hero-scroll-cta" type="button" class="group inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/12 hover:border-white/35 bg-zinc-900/60 transition-colors">
+              <span class="w-4 h-6 rounded-full border border-zinc-400 flex items-start justify-center p-1">
+                <span class="w-1 h-1.5 rounded-full bg-zinc-100 mouse-wheel-dot"></span>
+              </span>
+              <span class="font-mono text-[10px] tracking-[0.24em] uppercase text-zinc-300 group-hover:text-white">Scroll to Explore</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 / SCROLL-SCRUBBED WORD-BY-WORD PROFILE INTRO -->
+      <section id="intro-section" class="relative py-24 sm:py-36 px-5 sm:px-10 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+          <div class="lg:col-span-8">
+            <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400 mb-6 flex items-center gap-3">
+              <span class="w-8 h-px bg-zinc-600"></span>
+              <span>01 / Profile &amp; Trajectory</span>
+            </div>
+            <p id="scrub-paragraph" class="text-2xl sm:text-4xl lg:text-[2.65rem] font-normal leading-[1.28] tracking-tight text-zinc-100"></p>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col items-start lg:items-end justify-between gap-8 lg:pt-12">
+            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-sm lg:text-right">
+              Combining foundational training in Applied Molecular Biology and Genetics with four years of hands-on beta testing, technical leadership, and clinical hospital exposure.
+            </p>
+            <button type="button" data-route="about" class="nav-link-btn magnetic-btn w-40 h-40 sm:w-44 sm:h-44 rounded-full border border-white/20 bg-zinc-900/75 text-zinc-100">
+              <span class="dome-fill"></span>
+              <span class="btn-label flex flex-col items-center gap-1 font-medium text-sm tracking-wide">
+                <span>About me</span>
+                <span class="font-mono text-[10px] opacity-70">&nearr;</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 / STICKY 3-FRAME SCROLL-SCRUBBED CINEMATIC CHAPTER -->
+      <section id="frames-section" class="relative h-[240vh] px-5 sm:px-10 max-w-7xl mx-auto my-8">
+        <div class="sticky top-24 h-[calc(100vh-8rem)] min-h-[500px] max-h-[680px] rounded-3xl border border-white/10 bg-zinc-950/88 overflow-hidden flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+          <!-- Parallax Giant Watermark -->
+          <div id="cine-watermark" class="pointer-events-none select-none absolute -right-4 -bottom-10 font-serif italic text-[14rem] sm:text-[20rem] leading-none text-white/[0.035] will-change-transform">01</div>
+
+          <!-- Top Chapter Bar -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-zinc-200"></span>
+              <span id="cine-counter" class="font-mono text-xs tracking-[0.26em] uppercase text-zinc-200">FRAME 01 / 03</span>
+            </div>
+
+            <div class="flex items-center gap-5 font-mono text-[11px] tracking-[0.18em] uppercase text-zinc-500">
+              <span class="cine-pill text-zinc-100 transition-colors">01 Molecular</span>
+              <span class="cine-pill transition-colors">02 Genomics</span>
+              <span class="cine-pill transition-colors">03 Clinical &amp; QA</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="w-28 sm:w-44 h-[2px] bg-zinc-800 rounded-full overflow-hidden">
+                <div id="cine-progress-bar" class="h-full w-full origin-left bg-zinc-100" style="transform: scaleX(0);"></div>
+              </div>
+              <span id="cine-progress-pct" class="font-mono text-[10px] text-zinc-400 tabular-nums w-9 text-right">00%</span>
+            </div>
+          </div>
+
+          <!-- 3 Scrubbed Panels -->
+          <div class="relative flex-1 my-6">
+            <!-- Panel 01 -->
+            <div class="cine-panel is-front flex flex-col justify-center" data-panel="0">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7">
+                  <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-zinc-400 mb-3">BITS Pilani, Dubai Campus &middot; 2026&ndash;2030</div>
+                  <h2 class="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.08] text-zinc-100">
+                    Applied <span class="font-serif italic text-white">Molecular Biology</span> &amp; Biotechnology.
+                  </h2>
+                  <p class="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+                    Building rigorous undergraduate foundations inside the Department of Biotechnology at BITS Pilani Dubai Campus &mdash; studying cellular pathways, genetics, and wet-lab analytical techniques.
+                  </p>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Degree</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">B.E Biotechnology</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Specialization</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Molecular Biology</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Minor Goal</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Genomics Track</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Top Skills</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Genetics &amp; Bio</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 02 -->
+            <div class="cine-panel flex flex-col justify-center" data-panel="1">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7">
+                  <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-zinc-400 mb-3">Variant Science &amp; Compute Pipeline</div>
+                  <h2 class="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.08] text-zinc-100">
+                    Clinical <span class="font-serif italic text-white">Bioinformatics</span> &amp; Genomic Technologies.
+                  </h2>
+                  <p class="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+                    Connecting biological sequence interpretation with scalable cloud infrastructure &mdash; backed by verified coursework in Genomic Technologies and Google Cloud Compute fundamentals.
+                  </p>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Target Role</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Variant Scientist</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Genomics Cert</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Genomic Tech</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Cloud Stack</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Google Cloud</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">AI Testing</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Gemini Tester</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 03 -->
+            <div class="cine-panel flex flex-col justify-center" data-panel="2">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7">
+                  <div class="font-mono text-[11px] tracking-[0.24em] uppercase text-zinc-400 mb-3">Clinical Exposure &middot; Security QA &middot; Leadership</div>
+                  <h2 class="text-3xl sm:text-5xl font-medium tracking-tight leading-[1.08] text-zinc-100">
+                    Hospital Floors to <span class="font-serif italic text-white">DevX Society</span> &amp; Beta QA.
+                  </h2>
+                  <p class="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+                    Grounded by an offline clinical internship at Fortis Hospital Vasant Kunj, nearly 4 years auditing FamApp for bugs and security flaws, and leading DevX Society across coding, 3D modeling, and game development workshops.
+                  </p>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Clinical</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Fortis Vasant Kunj</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Security QA</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">FamApp (3y 10m)</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Leadership</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">DevX President</div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-white/10 bg-zinc-900/60">
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-zinc-500">Response</div>
+                    <div class="mt-1.5 text-sm font-medium text-zinc-100">Emergency Med</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Scrub Hint -->
+          <div class="relative z-10 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-500">
+            <span>Scroll continuously to advance chapters</span>
+            <span>Dubai, UAE // New Delhi, India</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / SELECTED MILESTONES & 2.5D DEPTH-PARALLAX SHOWCASE -->
+      <section id="featured-section" class="relative py-24 sm:py-32 px-5 sm:px-10 max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14 reveal-up">
+          <div>
+            <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400 mb-3 flex items-center gap-3">
+              <span class="w-8 h-px bg-zinc-600"></span>
+              <span>03 / Selected Milestones</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-medium tracking-tight text-zinc-100">
+              Featured <span class="font-serif italic text-white">Roles &amp; Impact</span>
+            </h2>
+          </div>
+
+          <button type="button" data-route="work" class="nav-link-btn inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-white/15 hover:border-white/45 text-xs font-mono tracking-[0.2em] uppercase text-zinc-200 hover:text-white transition-colors self-start sm:self-auto">
+            <span>All Work Archive</span>
+            <span id="all-work-count" class="px-2 py-0.5 rounded-full bg-white/10 text-zinc-100">06</span>
+          </button>
+        </div>
+
+        <!-- 2x2 Featured 2.5D Depth-Parallax Cards -->
+        <div id="featured-depth-grid" class="elastic-scroll-el grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-20"></div>
+
+        <!-- Complete Unobstructed Kinetic Rolling Index -->
+        <div class="mt-8">
+          <div class="flex items-center justify-between mb-6 font-mono text-[11px] tracking-[0.22em] uppercase text-zinc-500">
+            <span>Complete Index &mdash; Hover &amp; Click to Inspect</span>
+            <span class="hidden sm:inline">Role &middot; Period &middot; Location</span>
+          </div>
+          <div id="selected-work-list" class="elastic-scroll-el"></div>
+        </div>
+      </section>
+
+      <!-- 04 / COMPLETE CURRICULUM LEDGER (EXPERIENCE & EDUCATION) -->
+      <section id="timeline-section" class="relative py-24 sm:py-32 px-5 sm:px-10 max-w-7xl mx-auto border-t border-white/10">
+        <div class="mb-14 reveal-up">
+          <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400 mb-3 flex items-center gap-3">
+            <span class="w-8 h-px bg-zinc-600"></span>
+            <span>04 / Complete Curriculum Ledger</span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-medium tracking-tight text-zinc-100">
+            Verified <span class="font-serif italic text-white">Experience &amp; Education</span>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <!-- Left: 6 Verified Roles with Scroll-Drawn Spine -->
+          <div class="lg:col-span-8 relative pl-6 sm:pl-9">
+            <div class="absolute left-0 top-2 bottom-2 w-[2px] bg-zinc-800/90 rounded-full overflow-hidden">
+              <div id="experience-spine-fill" class="w-full h-full origin-top bg-gradient-to-b from-zinc-100 via-zinc-300 to-zinc-500 rounded-full" style="transform: scaleY(0);"></div>
+            </div>
+            <div id="experience-ledger-list" class="space-y-6"></div>
+          </div>
+
+          <!-- Right: Sticky Education Column -->
+          <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+            <div class="font-mono text-[11px] tracking-[0.22em] uppercase text-zinc-400">Academic Education</div>
+            <div id="education-ledger-list" class="space-y-5"></div>
+
+            <div class="spotlight-card p-6">
+              <div class="font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400 mb-2">Direct Verification</div>
+              <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+                All roles, dates, institutions, and certifications on this page strictly reflect Divit Rastogi&rsquo;s verified academic and LinkedIn record.
+              </p>
+              <a href="https://www.linkedin.com/in/divit-r-983767318/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-100 hover:underline underline-offset-4">
+                View LinkedIn Profile &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 / LICENSES, CERTIFICATIONS & TOP SKILLS -->
+      <section id="credentials-section" class="relative py-24 sm:py-32 px-5 sm:px-10 max-w-7xl mx-auto border-t border-white/10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal-up">
+          <div>
+            <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400 mb-3 flex items-center gap-3">
+              <span class="w-8 h-px bg-zinc-600"></span>
+              <span>05 / Licenses, Certifications &amp; Top Skills</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-medium tracking-tight text-zinc-100">
+              Verified <span class="font-serif italic text-white">Credentials</span>
+            </h2>
+          </div>
+
+          <!-- Interactive Category Filter Tabs -->
+          <div id="cert-filter-bar" class="flex flex-wrap gap-2">
+            <button type="button" data-cert-filter="all" class="cert-filter-btn px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase bg-zinc-100 text-zinc-950 transition-colors">All (5)</button>
+            <button type="button" data-cert-filter="genomics" class="cert-filter-btn px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase border border-white/15 text-zinc-300 hover:border-white/40 transition-colors">Genomics</button>
+            <button type="button" data-cert-filter="clinical" class="cert-filter-btn px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase border border-white/15 text-zinc-300 hover:border-white/40 transition-colors">Clinical &amp; Emergency</button>
+            <button type="button" data-cert-filter="compute" class="cert-filter-btn px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase border border-white/15 text-zinc-300 hover:border-white/40 transition-colors">Cloud Compute</button>
+          </div>
+        </div>
+
+        <!-- Certifications Grid -->
+        <div id="certifications-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-14"></div>
+
+        <!-- Top Skills & Core Competencies -->
+        <div class="spotlight-card p-6 sm:p-8 reveal-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <div class="font-mono text-[10px] tracking-[0.24em] uppercase text-zinc-400">LinkedIn Top Skills &amp; Domains</div>
+              <h3 class="text-xl font-medium text-zinc-100 mt-1">Core Technical &amp; Clinical Capabilities</h3>
+            </div>
+            <span class="font-mono text-[11px] text-zinc-500">Molecular Biology &middot; Genetics &middot; Emergency Response</span>
+          </div>
+          <div id="skills-pill-cloud" class="flex flex-wrap gap-2.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: WORK ARCHIVE                                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-work" class="page-view pt-32 pb-28 px-5 sm:px-10 max-w-7xl mx-auto">
+      <div class="mb-14">
+        <button type="button" data-route="home" class="nav-link-btn inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase text-zinc-400 hover:text-white mb-6 transition-colors">
+          &larr; Back to Home
+        </button>
+        <h1 class="text-4xl sm:text-6xl font-medium tracking-tight text-zinc-100">
+          Work, Clinical &amp; <span class="font-serif italic text-white">Academic Archive</span>
+        </h1>
+        <p class="mt-4 text-zinc-400 max-w-2xl text-base leading-relaxed">
+          Every verified academic track, product testing stint, clinical hospital internship, and student technical leadership tenure. Click any card to view full details and its live procedural simulation.
+        </p>
+      </div>
+
+      <div id="work-archive-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ABOUT & 3D INTERACTIVE MONOGRAM                               -->
+    <!-- ===================================================================== -->
+    <section id="view-about" class="page-view pt-32 pb-28 px-5 sm:px-10 max-w-7xl mx-auto">
+      <button type="button" data-route="home" class="nav-link-btn inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase text-zinc-400 hover:text-white mb-8 transition-colors">
+        &larr; Back to Home
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-20">
+        <div class="lg:col-span-7">
+          <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400 mb-3">Biography &amp; Mission</div>
+          <h1 class="text-4xl sm:text-6xl font-medium tracking-tight leading-[1.06] text-zinc-100">
+            Divit <span class="font-serif italic text-white">Rastogi</span>
+          </h1>
+          <p class="mt-6 text-lg sm:text-xl text-zinc-200 leading-relaxed">
+            Aspiring Clinical Bioinformatician and Genomic Variant Scientist, eager to pursue Genomics as a Minor alongside my B.E in Biotechnology with specialization in Applied Molecular Biology at BITS Pilani, Dubai Campus.
+          </p>
+          <p class="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed">
+            My journey bridges wet-lab biology, clinical observation at Fortis Hospital Vasant Kunj, and years of deep hands-on involvement in technology &mdash; from serving nearly four years as a Beta App Tester hunting bugs and security vulnerabilities for FamApp, to testing on Gemini in the UAE, to leading the DevX Society at Tagore International School East of Kailash as Vice President and Club President.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button type="button" data-route="contact" class="nav-link-btn px-6 py-3 rounded-full bg-zinc-100 text-zinc-950 font-medium text-sm hover:bg-white transition-colors">
+              Get in Touch
+            </button>
+            <a href="https://www.linkedin.com/in/divit-r-983767318/" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-full border border-white/20 text-zinc-100 text-sm hover:border-white/50 transition-colors">
+              LinkedIn Profile &nearr;
+            </a>
+          </div>
+        </div>
+
+        <!-- Interactive 3D WebGL Monogram Gyroscope Sculpture -->
+        <div class="lg:col-span-5">
+          <div class="relative aspect-square rounded-3xl border border-white/12 bg-zinc-950/85 overflow-hidden flex items-center justify-center">
+            <canvas id="monogram-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+            <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span class="font-serif italic text-6xl text-zinc-100/85 select-none">DR</span>
+            </div>
+            <div class="pointer-events-none absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-500">
+              <span>Interactive 3D Monogram</span>
+              <span>Drag to Orbit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- About Page Education & Focus Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+        <div class="spotlight-card p-7">
+          <div class="font-mono text-[10px] tracking-[0.24em] uppercase text-zinc-400 mb-2">August 2026 &ndash; September 2030</div>
+          <h3 class="text-xl font-medium text-zinc-100">Birla Institute of Technology and Science, Pilani &mdash; Dubai</h3>
+          <p class="mt-2 text-sm text-zinc-300">Bachelor of Engineering, Biotechnology (Specialization in Applied Molecular Biology)</p>
+          <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Focused on molecular genetics, bioinformatics workflows, and pursuing a Genomics Minor.</p>
+        </div>
+        <div class="spotlight-card p-7">
+          <div class="font-mono text-[10px] tracking-[0.24em] uppercase text-zinc-400 mb-2">June 2011 &ndash; April 2025</div>
+          <h3 class="text-xl font-medium text-zinc-100">Tagore International School, East of Kailash</h3>
+          <p class="mt-2 text-sm text-zinc-300">Senior Secondary Track: PCB+P (Physics, Chemistry, Biology + Psychology)</p>
+          <p class="mt-3 text-sm text-zinc-400 leading-relaxed">Led the DevX Society for over 2 years as Vice Club President and Club President, mentoring peers in coding, 3D modeling, and game development.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: PROJECT / MILESTONE DETAIL                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-project" class="page-view pt-32 pb-28 px-5 sm:px-10 max-w-6xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+        <button type="button" data-route="work" class="nav-link-btn inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase text-zinc-400 hover:text-white transition-colors">
+          &larr; All Milestones
+        </button>
+        <span id="detail-index-tag" class="font-mono text-xs tracking-[0.24em] uppercase text-zinc-500">01 / 06</span>
+      </div>
+
+      <div class="mb-10">
+        <div id="detail-org" class="font-mono text-xs tracking-[0.24em] uppercase text-zinc-400 mb-3"></div>
+        <h1 id="detail-title" class="text-4xl sm:text-6xl font-medium tracking-tight text-zinc-100"></h1>
+        <p id="detail-subtitle" class="mt-4 text-lg sm:text-xl text-zinc-300 max-w-3xl leading-relaxed"></p>
+      </div>
+
+      <!-- Meta Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+        <div class="p-5 rounded-2xl border border-white/10 bg-zinc-950/75">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">Role</div>
+          <div id="detail-role" class="mt-1.5 text-sm font-medium text-zinc-100"></div>
+        </div>
+        <div class="p-5 rounded-2xl border border-white/10 bg-zinc-950/75">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">Timeline</div>
+          <div id="detail-period" class="mt-1.5 text-sm font-medium text-zinc-100"></div>
+        </div>
+        <div class="p-5 rounded-2xl border border-white/10 bg-zinc-950/75">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">Location</div>
+          <div id="detail-location" class="mt-1.5 text-sm font-medium text-zinc-100"></div>
+        </div>
+        <div class="p-5 rounded-2xl border border-white/10 bg-zinc-950/75">
+          <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">Domain</div>
+          <div id="detail-domain" class="mt-1.5 text-sm font-medium text-zinc-100"></div>
+        </div>
+      </div>
+
+      <!-- Live Procedural Visualizer Canvas for This Milestone -->
+      <div class="relative w-full h-72 sm:h-96 rounded-3xl border border-white/12 bg-zinc-950/90 overflow-hidden mb-12">
+        <canvas id="detail-viz-canvas" class="w-full h-full"></canvas>
+        <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-500 pointer-events-none">
+          <span id="detail-viz-label">Live Procedural Signal</span>
+          <span>Monochrome Telemetry</span>
+        </div>
+      </div>
+
+      <!-- Detailed Overview & Key Contributions -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-14">
+        <div class="lg:col-span-7">
+          <h2 class="font-mono text-xs tracking-[0.24em] uppercase text-zinc-400 mb-4">Overview &amp; Context</h2>
+          <p id="detail-description" class="text-base sm:text-lg text-zinc-300 leading-relaxed"></p>
+        </div>
+        <div class="lg:col-span-5">
+          <h2 class="font-mono text-xs tracking-[0.24em] uppercase text-zinc-400 mb-4">Key Highlights</h2>
+          <ul id="detail-highlights" class="space-y-3 text-sm text-zinc-300"></ul>
+        </div>
+      </div>
+
+      <!-- Next Milestone Bar -->
+      <div class="pt-8 border-t border-white/10 flex items-center justify-between">
+        <button id="detail-prev-btn" type="button" class="px-5 py-2.5 rounded-full border border-white/15 hover:border-white/45 text-xs font-mono uppercase tracking-wider text-zinc-300 hover:text-white transition-colors">
+          &larr; Previous
+        </button>
+        <button id="detail-next-btn" type="button" class="px-5 py-2.5 rounded-full border border-white/15 hover:border-white/45 text-xs font-mono uppercase tracking-wider text-zinc-300 hover:text-white transition-colors">
+          Next Milestone &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: CONTACT                                                       -->
+    <!-- ===================================================================== -->
+    <section id="view-contact" class="page-view pt-32 pb-28 px-5 sm:px-10 max-w-6xl mx-auto">
+      <button type="button" data-route="home" class="nav-link-btn inline-flex items-center gap-2 font-mono text-xs tracking-[0.2em] uppercase text-zinc-400 hover:text-white mb-8 transition-colors">
+        &larr; Back to Home
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div class="lg:col-span-5">
+          <div class="font-mono text-[11px] tracking-[0.26em] uppercase text-zinc-400 mb-3">Direct Channels</div>
+          <h1 class="text-4xl sm:text-5xl font-medium tracking-tight leading-tight text-zinc-100">
+            Let&rsquo;s start a <span class="font-serif italic text-white">conversation</span>.
+          </h1>
+          <p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed">
+            Open to research discussions in clinical bioinformatics, genomic variant analysis, biotechnology lab collaborations, and technical product testing.
+          </p>
+
+          <div class="mt-8 space-y-4">
+            <div class="spotlight-card p-5 flex items-center justify-between gap-4">
+              <div>
+                <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">Email</div>
+                <div class="text-sm font-medium text-zinc-100 mt-0.5">divitrastogi04@gmail.com</div>
+              </div>
+              <button type="button" class="copy-email-btn px-3.5 py-1.5 rounded-full border border-white/15 hover:border-white/45 font-mono text-[10px] uppercase tracking-wider text-zinc-200 transition-colors">
+                Copy
+              </button>
+            </div>
+
+            <div class="spotlight-card p-5 flex items-center justify-between gap-4">
+              <div>
+                <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">LinkedIn</div>
+                <div class="text-sm font-medium text-zinc-100 mt-0.5">/in/divit-r-983767318</div>
+              </div>
+              <a href="https://www.linkedin.com/in/divit-r-983767318/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full border border-white/15 hover:border-white/45 font-mono text-[10px] uppercase tracking-wider text-zinc-200 transition-colors">
+                Open &nearr;
+              </a>
+            </div>
+
+            <div class="spotlight-card p-5">
+              <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-500">Location &amp; Local Time</div>
+              <div class="text-sm font-medium text-zinc-100 mt-0.5">Dubai, United Arab Emirates &middot; <span class="live-dubai-clock tabular-nums">--:--:-- GST</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="contact-form" class="spotlight-card p-6 sm:p-9 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="c-name" class="block font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400 mb-2">Your Name</label>
+                <input id="c-name" type="text" required placeholder="Dr. / Name" class="w-full px-4 py-3 rounded-xl bg-zinc-950/90 border border-white/12 focus:border-white/45 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600" />
+              </div>
+              <div>
+                <label for="c-email" class="block font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400 mb-2">Your Email</label>
+                <input id="c-email" type="email" required placeholder="you@institution.edu" class="w-full px-4 py-3 rounded-xl bg-zinc-950/90 border border-white/12 focus:border-white/45 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600" />
+              </div>
+            </div>
+
+            <div>
+              <label for="c-topic" class="block font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400 mb-2">Topic</label>
+              <input id="c-topic" type="text" placeholder="Genomics Research / Clinical Bioinformatics / Collaboration" class="w-full px-4 py-3 rounded-xl bg-zinc-950/90 border border-white/12 focus:border-white/45 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600" />
+            </div>
+
+            <div>
+              <label for="c-message" class="block font-mono text-[10px] tracking-[0.22em] uppercase text-zinc-400 mb-2">Message</label>
+              <textarea id="c-message" rows="5" required placeholder="Share your research idea, opportunity, or note..." class="w-full px-4 py-3 rounded-xl bg-zinc-950/90 border border-white/12 focus:border-white/45 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600 resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+              <span class="font-mono text-[10px] text-zinc-500">Opens your mail draft or copies directly.</span>
+              <button type="submit" class="magnetic-btn px-7 py-3.5 rounded-full border border-white/25 bg-zinc-900 text-zinc-100 text-sm font-medium">
+                <span class="dome-fill"></span>
+                <span class="btn-label">Send Message &nearr;</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PERSISTENT OBSIDIAN FOOTER WITH SCROLL-FLATTENING ARCH                -->
+    <!-- ===================================================================== -->
+    <footer id="site-footer" class="relative mt-16 bg-[#07070a] border-t border-white/8">
+      <div class="w-full overflow-hidden leading-none -mt-12 sm:-mt-20 pointer-events-none select-none">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" class="w-full h-14 sm:h-24 block">
+          <path id="footer-arch-path" d="M0,120 Q720,4 1440,120 L1440,120 L0,120 Z" fill="#07070a"></path>
+        </svg>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-5 sm:px-10 pt-10 pb-20">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-10 pb-14 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-4 mb-4">
+              <span class="w-12 h-12 rounded-full border border-white/15 bg-zinc-900 flex items-center justify-center font-serif italic text-lg text-zinc-100">DR</span>
+              <span class="font-mono text-xs tracking-[0.24em] uppercase text-zinc-400">Available for Research &amp; Academic Collaborations</span>
+            </div>
+            <h2 class="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-zinc-100 leading-[1.02]">
+              Let&rsquo;s work <span class="font-serif italic text-white">together</span>
+            </h2>
+          </div>
+
+          <button type="button" data-route="contact" class="nav-link-btn magnetic-btn w-40 h-40 sm:w-44 sm:h-44 rounded-full border border-white/20 bg-zinc-900/90 text-zinc-100 shrink-0 self-start lg:self-auto">
+            <span class="dome-fill"></span>
+            <span class="btn-label text-sm font-medium tracking-wide">Get in touch</span>
+          </button>
+        </div>
+
+        <!-- Contact Pills -->
+        <div class="flex flex-wrap items-center gap-4 py-10 border-b border-white/10">
+          <button type="button" class="copy-email-btn px-6 py-3.5 rounded-full border border-white/15 hover:border-white/45 text-sm text-zinc-200 hover:text-white transition-colors">
+            divitrastogi04@gmail.com
+          </button>
+          <a href="https://www.linkedin.com/in/divit-r-983767318/" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-full border border-white/15 hover:border-white/45 text-sm text-zinc-200 hover:text-white transition-colors">
+            linkedin.com/in/divit-r-983767318 &nearr;
+          </a>
+        </div>
+
+        <!-- Bottom Footer Meta -->
+        <div class="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] tracking-[0.16em] uppercase text-zinc-500">
+          <div class="flex flex-wrap items-center gap-6">
+            <span>&copy; 2026 Divit Rastogi</span>
+            <span>Dubai, United Arab Emirates</span>
+          </div>
+          <div class="flex items-center gap-6">
+            <span>Local Time: <strong class="live-dubai-clock text-zinc-300 font-normal tabular-nums">--:--:-- GST</strong></span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- COMPLETE APPLICATION ENGINE (WEBGL SILK + DIM 3D DNA + 120FPS SCROLL)   -->
+  <!-- ======================================================================= -->
+  <script>
+    "use strict";
+
+    // -------------------------------------------------------------------------
+    // 1. VERIFIED PROFILE DATA (100% Aligned with Divit Rastogi's Profile.pdf)
+    // -------------------------------------------------------------------------
+    const SITE_CONFIG = {
+      name: "Divit Rastogi",
+      email: "divitrastogi04@gmail.com",
+      linkedin: "https://www.linkedin.com/in/divit-r-983767318/",
+      introParagraph:
+        "Aspiring Clinical Bioinformatician and Genomic Variant Scientist. Eager to pursue Genomics as a Minor while currently enrolled in B.E Biotechnology with specialization in Applied Molecular Biology at Birla Institute of Technology and Sciences, Pilani, Dubai Campus.",
+      projects: [
+        {
+          id: "gemini",
+          featured: true,
+          title: "Gemini",
+          org: "Gemini",
+          role: "Tester",
+          period: "Oct 2026 – Present",
+          duration: "3 months",
+          location: "United Arab Emirates",
+          domain: "AI Product Testing",
+          vizType: "wavefront",
+          vizLabel: "Harmonic AI Signal Wavefront",
+          subtitle: "Evaluating conversational workflows, edge-case reliability, and real-world usability in the UAE.",
+          description:
+            "Serving as a Tester for Gemini in the United Arab Emirates, systematically probing interaction quality, edge cases, and output consistency across complex scientific and technical prompts.",
+          highlights: [
+            "Structured evaluation of prompt edge cases and response reliability.",
+            "Documenting reproducible behavioral observations and quality feedback.",
+            "Active role in the United Arab Emirates (October 2026 – Present).",
+          ],
+        },
+        {
+          id: "fam",
+          featured: true,
+          title: "Fam / FamApp",
+          org: "Fam",
+          role: "Beta App Tester",
+          period: "Apr 2022 – Jan 2026",
+          duration: "3 years 10 months",
+          location: "Delhi, India",
+          domain: "QA & Security",
+          vizType: "scanner",
+          vizLabel: "App Security & QA Radar",
+          subtitle: "Nearly four years identifying application bugs, usability regressions, and security vulnerabilities.",
+          description:
+            "Served as a dedicated Beta App Tester for FamApp across multiple release cycles from April 2022 to January 2026, focusing on identifying functional bugs and security vulnerabilities prior to public rollout.",
+          highlights: [
+            "3 years 10 months of continuous pre-release beta testing.",
+            "Focused on uncovering edge-case bugs and security vulnerabilities.",
+            "Collaborated through structured issue reporting to strengthen app stability.",
+          ],
+        },
+        {
+          id: "devx",
+          featured: true,
+          title: "DevX Society",
+          org: "Tagore International School East of Kailash",
+          role: "Club President & Vice President",
+          period: "Mar 2023 – Apr 2025",
+          duration: "2 years 2 months",
+          location: "New Delhi, India",
+          domain: "Technical Leadership",
+          vizType: "polyhedron",
+          vizLabel: "3D Wireframe Polyhedron Mesh",
+          subtitle: "Led technical workshops, coding competitions, 3D modeling, and game-development mentorship.",
+          description:
+            "Progressed from Vice Club President (March 2023 – June 2024) to Club President (June 2024 – April 2025) of the DevX Society at Tagore International School East of Kailash, organizing technical events, coding competitions, and hands-on sessions in coding, 3D modeling, and story making in game development.",
+          highlights: [
+            "Club President (Jun 2024 – Apr 2025): Organized technical events, workshops, and coding competitions.",
+            "Vice Club President (Mar 2023 – Jun 2024): Taught students coding fundamentals, 3D modeling, and game-dev storytelling.",
+            "Built a collaborative student community passionate about software and creative tech.",
+          ],
+        },
+        {
+          id: "fortis",
+          featured: true,
+          title: "Fortis Healthcare",
+          org: "Fortis Healthcare",
+          role: "Clinical Intern",
+          period: "Jun 2024 – Jun 2024",
+          duration: "7-Day Offline Internship",
+          location: "New Delhi, India",
+          domain: "Clinical Exposure",
+          vizType: "ecg",
+          vizLabel: "Clinical Cardiac ECG Telemetry",
+          subtitle: "7-Day offline clinical hospital internship at Fortis Hospital, Vasant Kunj.",
+          description:
+            "Completed a focused 7-Day Offline Internship at Fortis Hospital Vasant Kunj in June 2024, gaining direct exposure to hospital clinical workflows, medical terminology in action, and patient-care environments.",
+          highlights: [
+            "7-Day offline clinical observation at Fortis Hospital Vasant Kunj, New Delhi.",
+            "Reinforced practical grounding in Medical Terminology and Emergency Response.",
+            "Inspired long-term commitment to Clinical Bioinformatics and translational genomics.",
+          ],
+        },
+        {
+          id: "bits-dubai",
+          featured: false,
+          title: "BITS Pilani Dubai",
+          org: "Dept. of Biotechnology, BITS Pilani – Dubai",
+          role: "Undergraduate Student",
+          period: "Aug 2026 – Present",
+          duration: "B.E (2026 – 2030)",
+          location: "Dubai, UAE",
+          domain: "Molecular Biology",
+          vizType: "helix",
+          vizLabel: "Molecular Double-Helix Lattice",
+          subtitle: "Pursuing B.E Biotechnology with specialization in Applied Molecular Biology.",
+          description:
+            "Currently pursuing a Bachelor of Engineering in Biotechnology with specialization in Applied Molecular Biology at the Department of Biotechnology, Birla Institute of Technology and Science, Pilani, Dubai Campus, with an aim to pursue Genomics as a Minor.",
+          highlights: [
+            "Specialization in Applied Molecular Biology (August 2026 – September 2030).",
+            "Building deep academic grounding in Molecular Biology and Genetics.",
+            "Targeting a Minor in Genomics toward Clinical Bioinformatics.",
+          ],
+        },
+        {
+          id: "genomics-track",
+          featured: false,
+          title: "Genomic Technologies",
+          org: "Independent Certification Track",
+          role: "Bioinformatics & Cloud Learner",
+          period: "Ongoing Track",
+          duration: "5 Verified Certifications",
+          location: "Dubai, UAE",
+          domain: "Genomics & Cloud",
+          vizType: "chromatogram",
+          vizLabel: "Sequencing Chromatogram Trace",
+          subtitle: "Combining Genomic Technologies, Cloud Compute, and Emergency Medicine certifications.",
+          description:
+            "Cross-disciplinary preparation uniting Introduction to Genomic Technologies and The Basics of Google Cloud Compute with clinical certifications in Emergency Medicine, Medical Terminology 1, and Psychological First Aid.",
+          highlights: [
+            "Introduction to Genomic Technologies & The Basics of Google Cloud Compute.",
+            "Emergency Medicine – Common and Serious Cases & Medical Terminology 1.",
+            "Psychological First Aid supporting holistic patient-centered awareness.",
+          ],
+        },
+      ],
+      experienceLedger: [
+        {
+          org: "Gemini",
+          role: "Tester",
+          period: "October 2026 – Present (3 months)",
+          location: "United Arab Emirates",
+          summary: "Testing product capabilities, edge-case responses, and conversational reliability.",
+          projectId: "gemini",
+        },
+        {
+          org: "Department of Biotechnology, BITS Pilani – Dubai",
+          role: "Student",
+          period: "August 2026 – Present (5 months)",
+          location: "Dubai, United Arab Emirates",
+          summary: "Currently pursuing B.E Biotechnology with Specialization in Applied Molecular Biology from Birla Institute of Technology and Science, Pilani, Dubai Campus.",
+          projectId: "bits-dubai",
+        },
+        {
+          org: "Fam",
+          role: "Beta App Tester",
+          period: "April 2022 – January 2026 (3 years 10 months)",
+          location: "Delhi, India",
+          summary: "Served as a Beta Tester for FamApp, focusing on identifying bugs and security vulnerabilities within the application.",
+          projectId: "fam",
+        },
+        {
+          org: "Tagore International School East of Kailash",
+          role: "Club President — DevX Society",
+          period: "June 2024 – April 2025 (11 months)",
+          location: "New Delhi, Delhi, India",
+          summary: "Led the DevX Society organizing technical events, workshops, and coding competitions for students interested in technology and development.",
+          projectId: "devx",
+        },
+        {
+          org: "Tagore International School East of Kailash",
+          role: "Vice Club President — DevX Society",
+          period: "March 2023 – June 2024 (1 year 4 months)",
+          location: "New Delhi, Delhi, India",
+          summary: "Led the DevX Society as Vice President, focusing on teaching students the basics of Coding, 3D-Modelling, and Story Making in Game Development.",
+          projectId: "devx",
+        },
+        {
+          org: "Fortis Healthcare",
+          role: "Intern",
+          period: "June 2024 – June 2024 (1 month)",
+          location: "New Delhi, Delhi, India",
+          summary: "Completed a 7-Day Offline Internship at Fortis Hospital, Vasant Kunj.",
+          projectId: "fortis",
+        },
+      ],
+      education: [
+        {
+          institution: "Birla Institute of Technology and Science, Pilani Dubai",
+          degree: "Bachelor of Engineering, Biotechnology — Specialization in Applied Molecular Biology",
+          period: "August 2026 – September 2030",
+          location: "Dubai, UAE",
+        },
+        {
+          institution: "Tagore International School East of Kailash",
+          degree: "PCB+P (Physics, Chemistry, Biology & Psychology)",
+          period: "June 2011 – April 2025",
+          location: "New Delhi, India",
+        },
+      ],
+      certifications: [
+        {
+          title: "Introduction to Genomic Technologies",
+          category: "genomics",
+          tag: "Genomics",
+          detail: "Core principles of DNA sequencing, genomic data generation, and molecular analysis workflows.",
+        },
+        {
+          title: "Emergency Medicine – Common and Serious Cases",
+          category: "clinical",
+          tag: "Clinical",
+          detail: "Recognition and structured assessment frameworks for acute and high-priority clinical presentations.",
+        },
+        {
+          title: "Medical Terminology 1",
+          category: "clinical",
+          tag: "Clinical",
+          detail: "Foundational anatomical, physiological, and diagnostic nomenclature for clinical environments.",
+        },
+        {
+          title: "Psychological First Aid",
+          category: "clinical",
+          tag: "Response",
+          detail: "Evidence-informed supportive communication and crisis-response fundamentals.",
+        },
+        {
+          title: "The Basics of Google Cloud Compute",
+          category: "compute",
+          tag: "Cloud",
+          detail: "Cloud compute architecture essentials supporting scalable bioinformatics and variant pipelines.",
+        },
+      ],
+      skills: [
+        { name: "Molecular Biology", primary: true },
+        { name: "Genetics", primary: true },
+        { name: "Emergency Response", primary: true },
+        { name: "Applied Molecular Biology", primary: false },
+        { name: "Clinical Bioinformatics", primary: false },
+        { name: "Genomic Variant Analysis", primary: false },
+        { name: "Google Cloud Compute", primary: false },
+        { name: "Beta QA & Vulnerability Testing", primary: false },
+        { name: "Medical Terminology", primary: false },
+        { name: "Psychological First Aid", primary: false },
+        { name: "Coding & 3D Modelling Mentorship", primary: false },
+        { name: "Technical Club Leadership", primary: false },
+      ],
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. CENTRAL APPLICATION STATE
+    // -------------------------------------------------------------------------
+    const appState = {
+      currentRoute: "home",
+      currentProjectId: "gemini",
+      drawerOpen: false,
+      mouse: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 },
+      cursor: { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5, ringX: window.innerWidth * 0.5, ringY: window.innerHeight * 0.5, visible: false },
+      normMouse: { x: 0.5, y: 0.5, prevX: 0.5, prevY: 0.5, vel: 0 },
+      smoothScroll: {
+        enabled: true,
+        active: false,
+        target: 0,
+        current: 0,
+        lastAppliedY: 0,
+        ignoreScrollUntil: 0,
+        lambda: 6.2,
+      },
+      lastScrollY: 0,
+      scrollVelocity: 0,
+      scrollVelSmooth: 0,
+      marqueeOffset: 0,
+      marqueeWidth: 0,
+      drawerCurve: 0,
+      drawerCurveTarget: 0,
+      dnaAngle: 0,
+      monogramDrag: { down: false, lastX: 0, lastY: 0, rotX: 0.35, rotY: 0.4, velX: 0, velY: 0.004 },
+    };
+
+    // Frame-rate independent exponential damping helper
+    function damp(current, target, lambda, dt) {
+      return current + (target - current) * (1 - Math.exp(-lambda * dt));
+    }
+
+    function getMaxScrollY() {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function smoothScrollToY(y) {
+      const clamped = Math.max(0, Math.min(getMaxScrollY(), y));
+      if (appState.smoothScroll.enabled) {
+        appState.smoothScroll.target = clamped;
+        appState.smoothScroll.active = true;
+      } else {
+        window.scrollTo({ top: clamped, behavior: "smooth" });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TOAST & SAFE CLIPBOARD COPY (iFrame-safe, zero alert())
+    // -------------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("is-shown");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("is-shown");
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied to clipboard: " + text);
+      } catch (err) {
+        showToast("Email: " + text);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. WEBGL OBSIDIAN LIQUID-SILK STAGE (0.55x DPR, 2-Octave FBM)
+    // -------------------------------------------------------------------------
+    const webglHero = {
+      ready: false,
+      renderer: null,
+      scene: null,
+      camera: null,
+      fluidUniforms: null,
+    };
+
+    function initMainWebGLStage() {
+      try {
+        if (typeof THREE === "undefined") return;
+        const canvas = document.getElementById("webgl-stage");
+        if (!canvas) return;
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: false,
+          alpha: false,
+          powerPreference: "high-performance",
+        });
+        renderer.setPixelRatio(0.55);
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+        const fluidUniforms = {
+          uTime: { value: 0 },
+          uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+          uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+          uPrevMouse: { value: new THREE.Vector2(0.5, 0.5) },
+          uVelocity: { value: 0 },
+          uScroll: { value: 0 },
+          uScrollVel: { value: 0 },
+        };
+
+        const fluidMat = new THREE.ShaderMaterial({
+          uniforms: fluidUniforms,
+          depthWrite: false,
+          depthTest: false,
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position.xy, 0.0, 1.0);
+            }
+          `,
+          fragmentShader: `
+            precision mediump float;
+            varying vec2 vUv;
+            uniform float uTime;
+            uniform vec2 uResolution;
+            uniform vec2 uMouse;
+            uniform vec2 uPrevMouse;
+            uniform float uVelocity;
+            uniform float uScroll;
+            uniform float uScrollVel;
+
+            float hash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+
+            float noise(vec2 p) {
+              vec2 i = floor(p);
+              vec2 f = fract(p);
+              vec2 u = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                u.y
+              );
+            }
+
+            float fbm(vec2 p) {
+              float v = 0.56 * noise(p);
+              p = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.02;
+              v += 0.30 * noise(p);
+              return v;
+            }
+
+            void main() {
+              vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+              vec2 p = (vUv - 0.5) * aspect;
+              vec2 m = (uMouse - 0.5) * aspect;
+              vec2 pm = (uPrevMouse - 0.5) * aspect;
+
+              float t = uTime * 0.14;
+              float scrollFlow = uScroll * 0.68;
+
+              vec2 q = vec2(
+                fbm(p * 1.32 + vec2(t * 0.82, -scrollFlow * 0.52)),
+                fbm(p * 1.32 + vec2(-t * 0.58, scrollFlow * 0.42) + 4.1)
+              );
+
+              float dMouse = length(p - m);
+              float dTrail = length(p - pm);
+              float cursorWake = exp(-dMouse * dMouse * 4.4) * (0.12 + uVelocity * 0.14);
+              float trailWake = exp(-dTrail * dTrail * 2.8) * (0.06 + uVelocity * 0.08);
+              float totalWake = cursorWake + trailWake;
+
+              float velMag = clamp(abs(uScrollVel) * 0.042, 0.0, 0.78);
+              float velDir = clamp(uScrollVel * 0.032, -0.5, 0.5);
+              float scrollRipple = sin(p.y * 5.0 - scrollFlow * 2.6 + q.x * 3.2) * (0.014 + velMag * 0.14);
+
+              vec2 r = vec2(
+                fbm(p * 1.65 + 1.3 * q + vec2(1.7, 9.2 - scrollFlow * 0.42 - velDir * 0.28) - (p - m) * totalWake * 1.35),
+                fbm(p * 1.65 + 1.3 * q + vec2(8.3, 2.8 + t * 0.44 - velDir * 0.36) + scrollRipple)
+              );
+
+              float f = fbm(p * 1.48 + r * 1.12);
+
+              vec3 voidCol = vec3(0.017, 0.017, 0.022);
+              vec3 charcoalCol = vec3(0.058, 0.060, 0.070);
+              vec3 mistCol = vec3(0.135, 0.140, 0.158);
+
+              float fold1 = smoothstep(0.22, 0.72, f);
+              float fold2 = smoothstep(0.44, 0.86, length(r) * 0.82);
+
+              vec3 col = mix(voidCol, charcoalCol, fold1);
+              col = mix(col, mistCol, fold2 * (0.46 + velMag * 0.25));
+
+              float silkContour = smoothstep(0.02, 0.0, abs(fract(f * 4.4 + scrollFlow * 0.20) - 0.5));
+              col += vec3(0.026 + velMag * 0.042) * silkContour;
+              col += vec3(0.095, 0.098, 0.115) * totalWake;
+              col += vec3(0.022, 0.024, 0.030) * velMag * smoothstep(0.32, 0.9, fold1);
+
+              float vig = smoothstep(1.48, 0.22, length(p));
+              col *= mix(0.56, 1.0, vig);
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `,
+        });
+
+        const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fluidMat);
+        quad.frustumCulled = false;
+        scene.add(quad);
+
+        webglHero.ready = true;
+        webglHero.renderer = renderer;
+        webglHero.scene = scene;
+        webglHero.camera = camera;
+        webglHero.fluidUniforms = fluidUniforms;
+      } catch (err) {
+        console.warn("WebGL Fluid-Silk fallback:", err);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. VERY DIM, SOFTLY DIFFUSED 3D BOKEH DNA HELIX (<0.2ms/frame)
+    // -------------------------------------------------------------------------
+    const dnaBokeh = {
+      el: null,
+      ctx: null,
+      w: 0,
+      h: 0,
+      spriteBright: null,
+      spriteDim: null,
+      particles: [],
+    };
+
+    function createBokehSprite(innerAlpha, midAlpha) {
+      const s = document.createElement("canvas");
+      s.width = 64;
+      s.height = 64;
+      const c = s.getContext("2d");
+      const g = c.createRadialGradient(28, 26, 2, 32, 32, 30);
+      g.addColorStop(0.0, `rgba(232, 236, 248, ${innerAlpha})`);
+      g.addColorStop(0.35, `rgba(175, 180, 198, ${midAlpha})`);
+      g.addColorStop(0.7, `rgba(110, 114, 130, ${midAlpha * 0.35})`);
+      g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+      c.fillStyle = g;
+      c.fillRect(0, 0, 64, 64);
+      return s;
+    }
+
+    function initDnaBokehCanvas() {
+      dnaBokeh.el = document.getElementById("dna-bokeh-canvas");
+      if (!dnaBokeh.el) return;
+      dnaBokeh.ctx = dnaBokeh.el.getContext("2d");
+      dnaBokeh.spriteBright = createBokehSprite(0.46, 0.22);
+      dnaBokeh.spriteDim = createBokehSprite(0.28, 0.12);
+
+      // Ambient sparse bokeh dust
+      dnaBokeh.particles = [];
+      for (let i = 0; i < 20; i++) {
+        dnaBokeh.particles.push({
+          x: Math.random(),
+          y: Math.random(),
+          z: 0.3 + Math.random() * 0.7,
+          r: 8 + Math.random() * 18,
+          sp: 0.12 + Math.random() * 0.25,
+          ph: Math.random() * Math.PI * 2,
+        });
+      }
+      resizeDnaBokehCanvas();
+    }
+
+    function resizeDnaBokehCanvas() {
+      if (!dnaBokeh.el) return;
+      // 0.48x optical resolution creates natural hardware bilinear softness + ultra-fast fill
+      const scale = 0.48;
+      dnaBokeh.w = Math.max(240, Math.floor(window.innerWidth * scale));
+      dnaBokeh.h = Math.max(180, Math.floor(window.innerHeight * scale));
+      dnaBokeh.el.width = dnaBokeh.w;
+      dnaBokeh.el.height = dnaBokeh.h;
+    }
+
+    function drawDim3DDnaHelix(time, scrollY, scrollVel, normMouse) {
+      const ctx = dnaBokeh.ctx;
+      if (!ctx) return;
+      const w = dnaBokeh.w;
+      const h = dnaBokeh.h;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle mouse & scroll parallax for 3D depth
+      const tiltX = (normMouse.x - 0.5) * 0.24;
+      const tiltY = (normMouse.y - 0.5) * 0.16;
+      const cx = w * (0.64 + (normMouse.x - 0.5) * 0.035);
+      const cy = h * 0.5;
+      const radius = Math.min(w, h) * 0.22;
+      const spanH = h * 1.28;
+      const steps = 26;
+      const rotBase = time * 0.22 + scrollY * 0.0021 + appState.dnaAngle;
+      const tiltCos = Math.cos(0.32 + tiltX * 0.45);
+      const tiltSin = Math.sin(0.32 + tiltX * 0.45);
+      const fov = Math.min(w, h) * 1.55;
+
+      const strandA = [];
+      const strandB = [];
+      const drawQueue = [];
+
+      for (let i = 0; i < steps; i++) {
+        const frac = i / (steps - 1);
+        const yLocal = (frac - 0.5) * spanH;
+        const angle = rotBase + frac * Math.PI * 3.1;
+
+        const ax = Math.cos(angle) * radius;
+        const az = Math.sin(angle) * radius;
+        const bx = -ax;
+        const bz = -az;
+
+        // Slight diagonal architectural lean
+        const axTilt = ax * tiltCos - yLocal * tiltSin;
+        const ayTilt = ax * tiltSin + yLocal * tiltCos + tiltY * 26;
+        const bxTilt = bx * tiltCos - yLocal * tiltSin;
+        const byTilt = bx * tiltSin + yLocal * tiltCos + tiltY * 26;
+
+        const perspA = fov / (fov + az + radius * 1.15);
+        const perspB = fov / (fov + bz + radius * 1.15);
+
+        const pA = {
+          x: cx + axTilt * perspA,
+          y: cy + ayTilt * perspA,
+          z: az,
+          s: perspA,
+          depth: (az / radius + 1) * 0.5, // 0 back .. 1 front
+        };
+        const pB = {
+          x: cx + bxTilt * perspB,
+          y: cy + byTilt * perspB,
+          z: bz,
+          s: perspB,
+          depth: (bz / radius + 1) * 0.5,
+        };
+
+        strandA.push(pA);
+        strandB.push(pB);
+
+        // Queue split base-pair rung & bokeh nodes for painter's-algorithm Z-sort
+        const midX = (pA.x + pB.x) * 0.5;
+        const midY = (pA.y + pB.y) * 0.5;
+        drawQueue.push({
+          type: "rung",
+          z: (az + bz) * 0.5,
+          ax: pA.x, ay: pA.y, bx: pB.x, by: pB.y, mx: midX, my: midY,
+          dA: pA.depth, dB: pB.depth,
+        });
+        drawQueue.push({ type: "node", z: az, x: pA.x, y: pA.y, s: pA.s, d: pA.depth, primary: true });
+        drawQueue.push({ type: "node", z: bz, x: pB.x, y: pB.y, s: pB.s, d: pB.depth, primary: false });
+      }
+
+      // Queue helical backbone segments
+      for (let i = 0; i < steps - 1; i++) {
+        drawQueue.push({
+          type: "seg",
+          z: (strandA[i].z + strandA[i + 1].z) * 0.5,
+          x1: strandA[i].x, y1: strandA[i].y, x2: strandA[i + 1].x, y2: strandA[i + 1].y,
+          d: (strandA[i].depth + strandA[i + 1].depth) * 0.5,
+        });
+        drawQueue.push({
+          type: "seg",
+          z: (strandB[i].z + strandB[i + 1].z) * 0.5,
+          x1: strandB[i].x, y1: strandB[i].y, x2: strandB[i + 1].x, y2: strandB[i + 1].y,
+          d: (strandB[i].depth + strandB[i + 1].depth) * 0.5,
+        });
+      }
+
+      // Painter's algorithm sort (back to front)
+      drawQueue.sort((a, b) => a.z - b.z);
+
+      ctx.lineCap = "round";
+
+      for (let i = 0; i < drawQueue.length; i++) {
+        const item = drawQueue[i];
+        if (item.type === "seg") {
+          const alphaHalo = 0.03 + item.d * 0.065;
+          const alphaCore = 0.07 + item.d * 0.14;
+          // Soft diffused outer ribbon halo
+          ctx.beginPath();
+          ctx.moveTo(item.x1, item.y1);
+          ctx.lineTo(item.x2, item.y2);
+          ctx.strokeStyle = `rgba(180, 186, 204, ${alphaHalo.toFixed(3)})`;
+          ctx.lineWidth = 6 + item.d * 7;
+          ctx.stroke();
+
+          // Dim inner sculpted core
+          ctx.beginPath();
+          ctx.moveTo(item.x1, item.y1);
+          ctx.lineTo(item.x2, item.y2);
+          ctx.strokeStyle = `rgba(218, 222, 236, ${alphaCore.toFixed(3)})`;
+          ctx.lineWidth = 1.6 + item.d * 2.1;
+          ctx.stroke();
+        } else if (item.type === "rung") {
+          const avgD = (item.dA + item.dB) * 0.5;
+          const rAlpha = 0.045 + avgD * 0.085;
+          ctx.beginPath();
+          ctx.moveTo(item.ax, item.ay);
+          ctx.lineTo(item.mx, item.my);
+          ctx.strokeStyle = `rgba(195, 200, 215, ${rAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.1 + avgD * 1.2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(item.mx, item.my);
+          ctx.lineTo(item.bx, item.by);
+          ctx.strokeStyle = `rgba(150, 155, 172, ${(rAlpha * 0.85).toFixed(3)})`;
+          ctx.lineWidth = 1.1 + avgD * 1.2;
+          ctx.stroke();
+        } else if (item.type === "node") {
+          const size = (12 + item.d * 18) * item.s;
+          const sprite = item.primary ? dnaBokeh.spriteBright : dnaBokeh.spriteDim;
+          ctx.globalAlpha = 0.28 + item.d * 0.52;
+          ctx.drawImage(sprite, item.x - size * 0.5, item.y - size * 0.5, size, size);
+        }
+      }
+
+      // Faint floating ambient bokeh particles
+      for (let i = 0; i < dnaBokeh.particles.length; i++) {
+        const pt = dnaBokeh.particles[i];
+        const px = ((pt.x * w + Math.sin(time * pt.sp + pt.ph) * 18) + w) % w;
+        const py = ((pt.y * h - scrollY * 0.06 * pt.z + Math.cos(time * pt.sp + pt.ph) * 14) % h + h) % h;
+        ctx.globalAlpha = 0.12 + pt.z * 0.14;
+        ctx.drawImage(dnaBokeh.spriteDim, px - pt.r * 0.5, py - pt.r * 0.5, pt.r, pt.r);
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. INTERACTIVE 3D WEBGL MONOGRAM GYROSCOPE (ABOUT VIEW)
+    // -------------------------------------------------------------------------
+    const webglMonogram = {
+      ready: false,
+      renderer: null,
+      scene: null,
+      camera: null,
+      group: null,
+    };
+
+    function initMonogramWebGL() {
+      try {
+        if (typeof THREE === "undefined") return;
+        const canvas = document.getElementById("monogram-canvas");
+        if (!canvas) return;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+        camera.position.z = 5.4;
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const wireMat = new THREE.MeshBasicMaterial({ color: 0xc8ccd8, wireframe: true, transparent: true, opacity: 0.24 });
+        const icosa = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 1), wireMat);
+        group.add(icosa);
+
+        const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xe6e8f2, transparent: true, opacity: 0.35 });
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.014, 12, 84), ringMat1);
+        ring1.rotation.x = Math.PI * 0.38;
+        group.add(ring1);
+
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.32, 0.011, 12, 84), wireMat);
+        ring2.rotation.y = Math.PI * 0.42;
+        group.add(ring2);
+
+        // Mouse & touch drag-to-orbit handlers
+        const onStart = (x, y) => {
+          appState.monogramDrag.down = true;
+          appState.monogramDrag.lastX = x;
+          appState.monogramDrag.lastY = y;
+        };
+        const onMove = (x, y) => {
+          if (!appState.monogramDrag.down) return;
+          const dx = x - appState.monogramDrag.lastX;
+          const dy = y - appState.monogramDrag.lastY;
+          appState.monogramDrag.lastX = x;
+          appState.monogramDrag.lastY = y;
+          appState.monogramDrag.velY = dx * 0.008;
+          appState.monogramDrag.velX = dy * 0.008;
+        };
+        const onEnd = () => {
+          appState.monogramDrag.down = false;
+        };
+
+        canvas.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+        window.addEventListener("mouseup", onEnd);
+        canvas.addEventListener("touchstart", (e) => {
+          if (e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener("touchmove", (e) => {
+          if (appState.monogramDrag.down && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        window.addEventListener("touchend", onEnd);
+
+        webglMonogram.ready = true;
+        webglMonogram.renderer = renderer;
+        webglMonogram.scene = scene;
+        webglMonogram.camera = camera;
+        webglMonogram.group = group;
+      } catch (err) {
+        console.warn("Monogram WebGL skipped:", err);
+      }
+    }
+
+    function resizeWebGLStages() {
+      resizeDnaBokehCanvas();
+      if (webglHero.ready) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        webglHero.renderer.setSize(w, h, false);
+        webglHero.fluidUniforms.uResolution.value.set(w, h);
+      }
+      if (webglMonogram.ready) {
+        const canvas = webglMonogram.renderer.domElement;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          webglMonogram.renderer.setSize(rect.width, rect.height, false);
+          webglMonogram.camera.aspect = rect.width / rect.height;
+          webglMonogram.camera.updateProjectionMatrix();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. 2D PROCEDURAL CARD VISUALIZERS & MENU FLOW-FIELD (ZERO-REFLOW CULLED)
+    // -------------------------------------------------------------------------
+    const canvases = {
+      detail: { el: null, ctx: null, w: 0, h: 0 },
+      menuField: { el: null, ctx: null, w: 0, h: 0 },
+    };
+
+    let featuredCanvases = [];
+    let archiveMiniCanvases = [];
+    const canvasHostMap = new WeakMap();
+    const canvasVisibilityObserver =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            (entries) => {
+              for (let i = 0; i < entries.length; i++) {
+                const obj = canvasHostMap.get(entries[i].target);
+                if (obj) obj.inView = entries[i].isIntersecting;
+              }
+            },
+            { rootMargin: "120px 0px" }
+          )
+        : null;
+
+    function observeCanvasHost(obj) {
+      obj.inView = true;
+      if (canvasVisibilityObserver && obj.host) {
+        canvasHostMap.set(obj.host, obj);
+        canvasVisibilityObserver.observe(obj.host);
+      }
+    }
+
+    function resizeCanvasObj(obj, maxDpr = 1.25) {
+      if (!obj || !obj.el) return;
+      const rect = obj.el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      obj.el.width = Math.floor(rect.width * dpr);
+      obj.el.height = Math.floor(rect.height * dpr);
+      obj.w = rect.width;
+      obj.h = rect.height;
+      if (obj.ctx) obj.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function resizeAllCanvases() {
+      resizeWebGLStages();
+      resizeCanvasObj(canvases.detail, 1.4);
+      resizeCanvasObj(canvases.menuField, 1.2);
+      featuredCanvases.forEach((obj) => resizeCanvasObj(obj, 1.2));
+      archiveMiniCanvases.forEach((obj) => resizeCanvasObj(obj, 1.15));
+    }
+
+    function drawProceduralViz(ctx, w, h, type, t) {
+      if (!ctx || w <= 0 || h <= 0) return;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle architectural grid
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+      ctx.lineWidth = 1;
+      const step = 36;
+      ctx.beginPath();
+      for (let x = step; x < w; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      if (type === "wavefront") {
+        // Gemini harmonic AI wavefront
+        for (let r = 0; r < 6; r++) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const nx = (x / w) * Math.PI * 2;
+            const amp = (14 + r * 5) * Math.sin(nx * 0.5);
+            const y = cy + Math.sin(nx * (1.8 + r * 0.25) - t * (1.1 + r * 0.14) + r) * amp;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(228, 232, 244, ${(0.08 + r * 0.055).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      } else if (type === "scanner") {
+        // FamApp security QA radar
+        const maxR = Math.min(w, h) * 0.38;
+        for (let i = 1; i <= 4; i++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, (maxR / 4) * i, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(220, 224, 238, 0.12)";
+          ctx.stroke();
+        }
+        const sweep = t * 1.15;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, maxR, sweep - 0.55, sweep);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(235, 238, 248, 0.10)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(sweep) * maxR, cy + Math.sin(sweep) * maxR);
+        ctx.strokeStyle = "rgba(244, 244, 248, 0.65)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Blips
+        for (let b = 0; b < 5; b++) {
+          const ba = b * 1.3 + 0.4;
+          const br = maxR * (0.32 + (b % 3) * 0.24);
+          const bx = cx + Math.cos(ba) * br;
+          const by = cy + Math.sin(ba) * br;
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(244, 244, 248, 0.55)";
+          ctx.fill();
+        }
+      } else if (type === "polyhedron") {
+        // DevX Society rotating wireframe cube/octahedron
+        const s = Math.min(w, h) * 0.26;
+        const pts = [
+          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+          [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+        ];
+        const edges = [
+          [0, 1], [1, 2], [2, 3], [3, 0],
+          [4, 5], [5, 6], [6, 7], [7, 4],
+          [0, 4], [1, 5], [2, 6], [3, 7],
+        ];
+        const ay = t * 0.65;
+        const ax = t * 0.42;
+        const proj = pts.map(([x, y, z]) => {
+          const x1 = x * Math.cos(ay) - z * Math.sin(ay);
+          const z1 = x * Math.sin(ay) + z * Math.cos(ay);
+          const y2 = y * Math.cos(ax) - z1 * Math.sin(ax);
+          const z2 = y * Math.sin(ax) + z1 * Math.cos(ax);
+          const p = 3.2 / (3.2 + z2);
+          return [cx + x1 * s * p, cy + y2 * s * p];
+        });
+        ctx.strokeStyle = "rgba(232, 236, 246, 0.48)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        edges.forEach(([a, b]) => {
+          ctx.moveTo(proj[a][0], proj[a][1]);
+          ctx.lineTo(proj[b][0], proj[b][1]);
+        });
+        ctx.stroke();
+        proj.forEach(([px, py]) => {
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#f4f4f8";
+          ctx.fill();
+        });
+      } else if (type === "ecg") {
+        // Fortis Healthcare live clinical ECG waveform
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const phase = ((x / w) * 3.0 - t * 0.55) % 1;
+          const p = phase < 0 ? phase + 1 : phase;
+          let yOff = 0;
+          if (p > 0.15 && p < 0.24) yOff = -Math.sin(((p - 0.15) / 0.09) * Math.PI) * 9;
+          else if (p >= 0.30 && p < 0.33) yOff = 10;
+          else if (p >= 0.33 && p < 0.37) yOff = -Math.sin(((p - 0.33) / 0.04) * Math.PI) * (h * 0.26);
+          else if (p >= 0.37 && p < 0.41) yOff = Math.sin(((p - 0.37) / 0.04) * Math.PI) * 18;
+          else if (p > 0.50 && p < 0.65) yOff = -Math.sin(((p - 0.50) / 0.15) * Math.PI) * 14;
+          const y = cy + yOff;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(242, 244, 250, 0.72)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else if (type === "helix") {
+        // BITS Pilani Dubai compact molecular helix
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const x = (w * 0.12) + (w * 0.76) * (i / (count - 1));
+          const ang = i * 0.48 + t * 1.4;
+          const y1 = cy + Math.sin(ang) * (h * 0.24);
+          const y2 = cy - Math.sin(ang) * (h * 0.24);
+          ctx.beginPath();
+          ctx.moveTo(x, y1);
+          ctx.lineTo(x, y2);
+          ctx.strokeStyle = "rgba(210, 214, 228, 0.18)";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x, y1, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(244, 244, 248, 0.75)";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y2, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(170, 175, 190, 0.55)";
+          ctx.fill();
+        }
+      } else {
+        // Genomic sequencing chromatogram peaks
+        const traces = [0.22, 0.38, 0.55];
+        traces.forEach((alpha, idx) => {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 4) {
+            const nx = x * 0.032 + t * 0.8 + idx * 2.1;
+            const peak = Math.pow(Math.max(0, Math.sin(nx)), 6) * (h * 0.32);
+            const y = h * 0.74 - peak;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(232, 236, 246, ${alpha})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        });
+      }
+    }
+
+    function drawMenuFieldCanvas(t) {
+      const { ctx, w, h } = canvases.menuField;
+      if (!ctx || w <= 0 || h <= 0) return;
+      ctx.clearRect(0, 0, w, h);
+      const cols = 10;
+      const rows = 14;
+      const gx = w / cols;
+      const gy = h / rows;
+      ctx.strokeStyle = "rgba(235, 238, 248, 0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= cols; i++) {
+        for (let j = 0; j <= rows; j++) {
+          const x = i * gx;
+          const y = j * gy;
+          const ang = Math.sin(i * 0.35 + t * 0.55) + Math.cos(j * 0.28 - t * 0.45);
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14);
+        }
+      }
+      ctx.stroke();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. DOM CACHING & ZERO-REFLOW LAYOUT METRICS
+    // -------------------------------------------------------------------------
+    const cachedDom = {
+      cursorDot: null,
+      cursorRing: null,
+      drawerCurvePath: null,
+      marqueeTrack: null,
+      marqueeChunk: null,
+      heroParallaxInner: null,
+      scrollProgressBar: null,
+      scrollHalo: null,
+      momentumFill: null,
+      spineFill: null,
+      footerArchPath: null,
+      scrubWords: [],
+      cinePanels: [],
+      cinePills: [],
+      cineCounter: null,
+      cineProgressBar: null,
+      cineProgressPct: null,
+      cineWatermark: null,
+      elasticEls: [],
+      railItems: [],
+    };
+
+    const layoutMetrics = {
+      introTop: 0,
+      introHeight: 1,
+      framesTop: 0,
+      framesSpan: 1,
+      timelineTop: 0,
+      timelineHeight: 1,
+      footerTop: 0,
+      sectionTops: [],
+    };
+
+    function refreshCachedDom() {
+      cachedDom.cursorDot = document.getElementById("cursor-dot");
+      cachedDom.cursorRing = document.getElementById("cursor-ring");
+      cachedDom.drawerCurvePath = document.getElementById("drawer-curve-path");
+      cachedDom.marqueeTrack = document.getElementById("hero-marquee-track");
+      cachedDom.marqueeChunk = document.getElementById("hero-marquee-chunk");
+      cachedDom.heroParallaxInner = document.getElementById("hero-parallax-inner");
+      cachedDom.scrollProgressBar = document.getElementById("scroll-progress-bar");
+      cachedDom.scrollHalo = document.getElementById("scroll-velocity-halo");
+      cachedDom.momentumFill = document.getElementById("scroll-momentum-fill");
+      cachedDom.spineFill = document.getElementById("experience-spine-fill");
+      cachedDom.footerArchPath = document.getElementById("footer-arch-path");
+      cachedDom.scrubWords = Array.from(document.querySelectorAll(".scrub-word"));
+      cachedDom.cinePanels = Array.from(document.querySelectorAll(".cine-panel"));
+      cachedDom.cinePills = Array.from(document.querySelectorAll(".cine-pill"));
+      cachedDom.cineCounter = document.getElementById("cine-counter");
+      cachedDom.cineProgressBar = document.getElementById("cine-progress-bar");
+      cachedDom.cineProgressPct = document.getElementById("cine-progress-pct");
+      cachedDom.cineWatermark = document.getElementById("cine-watermark");
+      cachedDom.elasticEls = Array.from(document.querySelectorAll(".elastic-scroll-el"));
+      cachedDom.railItems = Array.from(document.querySelectorAll(".rail-item"));
+    }
+
+    function measureLayoutMetrics() {
+      const sy = window.scrollY || 0;
+      const vh = window.innerHeight || 800;
+
+      if (cachedDom.marqueeChunk) {
+        appState.marqueeWidth = cachedDom.marqueeChunk.offsetWidth || 0;
+      }
+
+      const intro = document.getElementById("intro-section");
+      if (intro) {
+        const r = intro.getBoundingClientRect();
+        layoutMetrics.introTop = r.top + sy;
+        layoutMetrics.introHeight = Math.max(1, r.height);
+      }
+
+      const frames = document.getElementById("frames-section");
+      if (frames) {
+        const r = frames.getBoundingClientRect();
+        layoutMetrics.framesTop = r.top + sy;
+        layoutMetrics.framesSpan = Math.max(1, r.height - vh);
+      }
+
+      const timeline = document.getElementById("timeline-section");
+      if (timeline) {
+        const r = timeline.getBoundingClientRect();
+        layoutMetrics.timelineTop = r.top + sy;
+        layoutMetrics.timelineHeight = Math.max(1, r.height);
+      }
+
+      const footer = document.getElementById("site-footer");
+      if (footer) {
+        layoutMetrics.footerTop = footer.getBoundingClientRect().top + sy;
+      }
+
+      const sectionIds = [
+        "#hero-section",
+        "#intro-section",
+        "#frames-section",
+        "#featured-section",
+        "#timeline-section",
+        "#credentials-section",
+      ];
+      layoutMetrics.sectionTops = sectionIds.map((sel) => {
+        const el = document.querySelector(sel);
+        return { sel, top: el ? el.getBoundingClientRect().top + sy : 0 };
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. UI BUILDERS (SLASH MATRIX, SCRUB PARAGRAPH, CARDS, LEDGER, CERTS)
+    // -------------------------------------------------------------------------
+    function buildSlashMatrix() {
+      const container = document.getElementById("slash-matrix");
+      if (!container) return;
+      container.innerHTML = "";
+      const rowText = "/ / / / / / / / / / / / / / / / / / / / / / / / / / / /";
+      for (let i = 0; i < 16; i++) {
+        const row = document.createElement("div");
+        row.className = "slash-row";
+        row.textContent = rowText;
+        container.appendChild(row);
+      }
+    }
+
+    function buildScrubParagraph() {
+      const p = document.getElementById("scrub-paragraph");
+      if (!p) return;
+      p.innerHTML = "";
+      const words = SITE_CONFIG.introParagraph.split(" ");
+      words.forEach((word) => {
+        const span = document.createElement("span");
+        span.className = "scrub-word";
+        span.textContent = word;
+        p.appendChild(span);
+      });
+    }
+
+    function buildKineticChars(text) {
+      const wrap = document.createElement("span");
+      wrap.className = "kinetic-title";
+      Array.from(text).forEach((ch, idx) => {
+        const cell = document.createElement("span");
+        cell.className = "k-char";
+        cell.style.setProperty("--ci", idx);
+        const safeCh = ch === " " ? "\u00A0" : ch;
+        cell.innerHTML = `<span class="k-char-stack">
+          <span class="k-layer l-1">${safeCh}</span>
+          <span class="k-layer l-2">${safeCh}</span>
+          <span class="k-layer l-3">${safeCh}</span>
+          <span class="k-layer l-4">${safeCh}</span>
+        </span>`;
+        wrap.appendChild(cell);
+      });
+      return wrap;
+    }
+
+    function renderFeaturedDepthGrid() {
+      const grid = document.getElementById("featured-depth-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      featuredCanvases = [];
+
+      const featured = SITE_CONFIG.projects.filter((p) => p.featured);
+      featured.forEach((proj, idx) => {
+        const card = document.createElement("article");
+        card.className = "depth-card group p-5 sm:p-7 flex flex-col justify-between min-h-[340px]";
+        card.innerHTML = `
+          <div class="relative w-full h-44 sm:h-52 rounded-2xl border border-white/10 bg-zinc-950/90 overflow-hidden mb-6">
+            <canvas class="featured-card-canvas w-full h-full block"></canvas>
+            <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-zinc-950/85 border border-white/12 font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-300">
+              0${idx + 1} // ${proj.domain}
+            </div>
+            <div class="absolute bottom-3 right-3 font-mono text-[10px] tracking-[0.18em] uppercase text-zinc-500">
+              ${proj.period}
+            </div>
+          </div>
+          <div>
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 class="text-2xl sm:text-3xl font-medium tracking-tight text-zinc-100 group-hover:text-white transition-colors">${proj.title}</h3>
+                <div class="font-mono text-xs text-zinc-400 mt-1">${proj.role} &middot; ${proj.location}</div>
+              </div>
+              <span class="w-10 h-10 rounded-full border border-white/15 group-hover:border-white/50 group-hover:bg-zinc-100 group-hover:text-zinc-950 flex items-center justify-center text-sm transition-all shrink-0">&nearr;</span>
+            </div>
+            <p class="mt-3 text-sm text-zinc-400 leading-relaxed">${proj.subtitle}</p>
+          </div>
+        `;
+
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mx", `${x}px`);
+          card.style.setProperty("--my", `${y}px`);
+          const rx = ((y / rect.height) - 0.5) * -6;
+          const ry = ((x / rect.width) - 0.5) * 6;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -3px, 0)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+
+        card.addEventListener("click", () => {
+          openProjectWithZoom(proj.id, card);
+        });
+
+        grid.appendChild(card);
+
+        const canvasEl = card.querySelector(".featured-card-canvas");
+        const canvasObj = { el: canvasEl, ctx: canvasEl.getContext("2d"), w: 0, h: 0, vizType: proj.vizType, host: card, inView: true };
+        featuredCanvases.push(canvasObj);
+        observeCanvasHost(canvasObj);
+      });
+    }
+
+    function renderSelectedWorkList() {
+      const list = document.getElementById("selected-work-list");
+      if (!list) return;
+      list.innerHTML = "";
+
+      SITE_CONFIG.projects.forEach((proj, idx) => {
+        const row = document.createElement("div");
+        row.className = "work-row py-6 sm:py-8 px-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-4";
+
+        const left = document.createElement("div");
+        left.className = "flex items-baseline gap-4 sm:gap-6";
+
+        const num = document.createElement("span");
+        num.className = "font-mono text-xs text-zinc-500 tabular-nums";
+        num.textContent = `0${idx + 1}`;
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "text-2xl sm:text-4xl font-medium tracking-tight";
+        titleEl.appendChild(buildKineticChars(proj.title));
+
+        left.appendChild(num);
+        left.appendChild(titleEl);
+
+        const right = document.createElement("div");
+        right.className = "flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm font-mono text-zinc-400";
+        right.innerHTML = `
+          <span class="text-zinc-200">${proj.role}</span>
+          <span class="text-zinc-600">&middot;</span>
+          <span>${proj.period}</span>
+          <span class="hidden sm:inline text-zinc-600">&middot;</span>
+          <span class="hidden sm:inline">${proj.location}</span>
+        `;
+
+        row.appendChild(left);
+        row.appendChild(right);
+
+        row.addEventListener("click", () => {
+          openProjectWithZoom(proj.id, row);
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function renderWorkArchiveGrid() {
+      const grid = document.getElementById("work-archive-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      archiveMiniCanvases = [];
+
+      SITE_CONFIG.projects.forEach((proj, idx) => {
+        const card = document.createElement("article");
+        card.className = "depth-card group p-5 flex flex-col justify-between";
+        card.innerHTML = `
+          <div class="relative w-full h-40 rounded-2xl border border-white/10 bg-zinc-950/90 overflow-hidden mb-5">
+            <canvas class="archive-mini-canvas w-full h-full block"></canvas>
+            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-950/85 border border-white/12 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
+              0${idx + 1} // ${proj.domain}
+            </div>
+          </div>
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-xl font-medium text-zinc-100 group-hover:text-white transition-colors">${proj.title}</h3>
+              <span class="font-mono text-xs text-zinc-500">&nearr;</span>
+            </div>
+            <div class="font-mono text-[11px] text-zinc-400 mt-1">${proj.role} &middot; ${proj.period}</div>
+            <p class="mt-3 text-sm text-zinc-400 leading-relaxed">${proj.subtitle}</p>
+          </div>
+        `;
+
+        card.addEventListener("click", () => openProjectWithZoom(proj.id, card));
+        grid.appendChild(card);
+
+        const cEl = card.querySelector(".archive-mini-canvas");
+        const cObj = { el: cEl, ctx: cEl.getContext("2d"), w: 0, h: 0, vizType: proj.vizType, host: card, inView: true };
+        archiveMiniCanvases.push(cObj);
+        observeCanvasHost(cObj);
+      });
+    }
+
+    function renderExperienceAndEducation() {
+      const expList = document.getElementById("experience-ledger-list");
+      if (expList) {
+        expList.innerHTML = "";
+        SITE_CONFIG.experienceLedger.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "spotlight-card p-6 sm:p-7 cursor-pointer";
+          card.innerHTML = `
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+              <h3 class="text-lg sm:text-xl font-medium text-zinc-100">${item.role}</h3>
+              <span class="font-mono text-[11px] text-zinc-400">${item.period}</span>
+            </div>
+            <div class="font-mono text-xs text-zinc-300 mb-3">${item.org} &middot; <span class="text-zinc-500">${item.location}</span></div>
+            <p class="text-sm text-zinc-400 leading-relaxed">${item.summary}</p>
+          `;
+          card.addEventListener("click", () => {
+            if (item.projectId) openProjectWithZoom(item.projectId, card);
+          });
+          expList.appendChild(card);
+        });
+      }
+
+      const eduList = document.getElementById("education-ledger-list");
+      if (eduList) {
+        eduList.innerHTML = "";
+        SITE_CONFIG.education.forEach((ed) => {
+          const card = document.createElement("article");
+          card.className = "spotlight-card p-6";
+          card.innerHTML = `
+            <div class="font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400 mb-2">${ed.period}</div>
+            <h3 class="text-base font-medium text-zinc-100 leading-snug">${ed.institution}</h3>
+            <p class="mt-2 text-sm text-zinc-300 leading-relaxed">${ed.degree}</p>
+            <div class="mt-3 font-mono text-[11px] text-zinc-500">${ed.location}</div>
+          `;
+          eduList.appendChild(card);
+        });
+      }
+    }
+
+    function renderCertifications(filter = "all") {
+      const grid = document.getElementById("certifications-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      const items =
+        filter === "all"
+          ? SITE_CONFIG.certifications
+          : SITE_CONFIG.certifications.filter((c) => c.category === filter);
+
+      items.forEach((cert, i) => {
+        const card = document.createElement("article");
+        card.className = "spotlight-card p-6 flex flex-col justify-between min-h-[180px]";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <span class="px-3 py-1 rounded-full border border-white/12 bg-zinc-900/90 font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-300">${cert.tag}</span>
+            <span class="font-mono text-[10px] text-zinc-500">CERT 0${i + 1}</span>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-medium text-zinc-100 leading-snug">${cert.title}</h3>
+            <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">${cert.detail}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderSkillsCloud() {
+      const wrap = document.getElementById("skills-pill-cloud");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      SITE_CONFIG.skills.forEach((sk) => {
+        const pill = document.createElement("span");
+        pill.className = sk.primary
+          ? "px-4 py-2 rounded-full bg-zinc-100 text-zinc-950 font-medium text-xs tracking-wide"
+          : "px-4 py-2 rounded-full border border-white/14 bg-zinc-900/70 text-zinc-300 text-xs tracking-wide hover:border-white/35 hover:text-white transition-colors";
+        pill.textContent = sk.name;
+        wrap.appendChild(pill);
+      });
+    }
+
+    function populateProjectDetail(projectId) {
+      const idx = SITE_CONFIG.projects.findIndex((p) => p.id === projectId);
+      const safeIdx = idx >= 0 ? idx : 0;
+      const proj = SITE_CONFIG.projects[safeIdx];
+      appState.currentProjectId = proj.id;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText("detail-index-tag", `0${safeIdx + 1} / 0${SITE_CONFIG.projects.length}`);
+      setText("detail-org", proj.org);
+      setText("detail-title", proj.title);
+      setText("detail-subtitle", proj.subtitle);
+      setText("detail-role", proj.role);
+      setText("detail-period", `${proj.period} (${proj.duration})`);
+      setText("detail-location", proj.location);
+      setText("detail-domain", proj.domain);
+      setText("detail-viz-label", proj.vizLabel);
+      setText("detail-description", proj.description);
+
+      const hl = document.getElementById("detail-highlights");
+      if (hl) {
+        hl.innerHTML = "";
+        proj.highlights.forEach((line) => {
+          const li = document.createElement("li");
+          li.className = "flex items-start gap-3";
+          li.innerHTML = `<span class="mt-2 w-1.5 h-1.5 rounded-full bg-zinc-300 shrink-0"></span><span>${line}</span>`;
+          hl.appendChild(li);
+        });
+      }
+
+      const prevIdx = (safeIdx - 1 + SITE_CONFIG.projects.length) % SITE_CONFIG.projects.length;
+      const nextIdx = (safeIdx + 1) % SITE_CONFIG.projects.length;
+      const prevBtn = document.getElementById("detail-prev-btn");
+      const nextBtn = document.getElementById("detail-next-btn");
+      if (prevBtn) prevBtn.onclick = () => navigateTo("project", SITE_CONFIG.projects[prevIdx].id);
+      if (nextBtn) nextBtn.onclick = () => navigateTo("project", SITE_CONFIG.projects[nextIdx].id);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. ROUTER, SLASH-MATRIX TRANSITION & PROJECT ZOOM PORTAL
+    // -------------------------------------------------------------------------
+    function setDrawerOpen(open) {
+      appState.drawerOpen = open;
+      const drawer = document.getElementById("nav-drawer");
+      const backdrop = document.getElementById("nav-drawer-backdrop");
+      const btn = document.getElementById("hamburger-toggle");
+      if (drawer) drawer.classList.toggle("is-open", open);
+      if (backdrop) backdrop.classList.toggle("is-open", open);
+      if (btn) btn.classList.toggle("is-open", open);
+      appState.drawerCurveTarget = open ? 0 : 1;
+    }
+
+    function switchViewImmediate(route, projectId) {
+      document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("is-active"));
+      const targetEl = document.getElementById(`view-${route}`);
+      if (targetEl) targetEl.classList.add("is-active");
+
+      appState.currentRoute = route;
+      if (route === "project" && projectId) {
+        populateProjectDetail(projectId);
+      }
+
+      const rail = document.getElementById("section-rail");
+      if (rail) rail.style.display = route === "home" ? "" : "none";
+
+      // Reset scroll cleanly to top
+      appState.smoothScroll.active = false;
+      appState.smoothScroll.target = 0;
+      appState.smoothScroll.current = 0;
+      appState.smoothScroll.lastAppliedY = 0;
+      appState.smoothScroll.ignoreScrollUntil = performance.now() + 180;
+      window.scrollTo(0, 0);
+
+      requestAnimationFrame(() => {
+        resizeAllCanvases();
+        refreshCachedDom();
+        measureLayoutMetrics();
+        observeSmoothReveals();
+        scrollUiCache.lastIntroProg = -1;
+        scrollUiCache.lastCineProg = -1;
+        scrollUiCache.lastFooterCtrlY = -1;
+        updateScrollChoreography(0, 0);
+      });
+    }
+
+    function navigateTo(route, projectId = null) {
+      setDrawerOpen(false);
+      if (route === appState.currentRoute && (!projectId || projectId === appState.currentProjectId)) {
+        smoothScrollToY(0);
+        return;
+      }
+
+      const curtain = document.getElementById("transition-curtain");
+      const label = document.getElementById("curtain-route-label");
+      const counter = document.getElementById("curtain-counter");
+      if (!curtain) {
+        switchViewImmediate(route, projectId);
+        return;
+      }
+
+      if (label) label.textContent = `ROUTE // ${route.toUpperCase()}`;
+      if (counter) counter.textContent = "///";
+      curtain.classList.remove("is-hidden");
+      curtain.classList.add("is-entering");
+
+      setTimeout(() => {
+        switchViewImmediate(route, projectId);
+        setTimeout(() => {
+          curtain.classList.remove("is-entering");
+          curtain.classList.add("is-hidden");
+        }, 160);
+      }, 420);
+    }
+
+    function openProjectWithZoom(projectId, sourceEl) {
+      const overlay = document.getElementById("project-zoom-overlay");
+      if (!overlay || !sourceEl) {
+        navigateTo("project", projectId);
+        return;
+      }
+      const rect = sourceEl.getBoundingClientRect();
+      overlay.style.transition = "none";
+      overlay.style.top = `${rect.top}px`;
+      overlay.style.left = `${rect.left}px`;
+      overlay.style.width = `${rect.width}px`;
+      overlay.style.height = `${rect.height}px`;
+      overlay.style.borderRadius = "20px";
+      overlay.style.opacity = "1";
+
+      requestAnimationFrame(() => {
+        overlay.style.transition =
+          "top 0.48s cubic-bezier(0.19,1,0.22,1), left 0.48s cubic-bezier(0.19,1,0.22,1), width 0.48s cubic-bezier(0.19,1,0.22,1), height 0.48s cubic-bezier(0.19,1,0.22,1), border-radius 0.48s cubic-bezier(0.19,1,0.22,1), opacity 0.28s ease";
+        overlay.style.top = "0px";
+        overlay.style.left = "0px";
+        overlay.style.width = "100vw";
+        overlay.style.height = "100vh";
+        overlay.style.borderRadius = "0px";
+      });
+
+      setTimeout(() => {
+        switchViewImmediate("project", projectId);
+        overlay.style.opacity = "0";
+      }, 440);
+    }
+
+    function runInitialPreloader() {
+      const curtain = document.getElementById("transition-curtain");
+      const counter = document.getElementById("curtain-counter");
+      const rows = Array.from(document.querySelectorAll(".slash-row"));
+      if (!curtain || !counter) return;
+
+      let pct = 0;
+      const start = performance.now();
+      const duration = 920;
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        pct = Math.round(eased * 100);
+        counter.textContent = `${String(pct).padStart(2, "0")}%`;
+
+        const litIndex = Math.floor(eased * rows.length);
+        rows.forEach((r, idx) => r.classList.toggle("is-lit", idx === litIndex || idx === litIndex - 1));
+
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          setTimeout(() => {
+            curtain.classList.add("is-hidden");
+          }, 160);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. BUTTER-SMOOTH MOUSE WHEEL & KEYBOARD INERTIA ENGINE
+    // -------------------------------------------------------------------------
+    function initButteryWheelScroll() {
+      appState.smoothScroll.current = window.scrollY || 0;
+      appState.smoothScroll.target = appState.smoothScroll.current;
+      appState.smoothScroll.lastAppliedY = appState.smoothScroll.current;
+
+      // Sync ONLY when user scrolls natively (scrollbar drag, touch swipe, or Native mode)
+      window.addEventListener(
+        "scroll",
+        () => {
+          const now = performance.now();
+          const actualY = window.scrollY || 0;
+          if (appState.smoothScroll.active) {
+            // Ignore browser async scroll callbacks triggered by our own window.scrollTo()
+            if (now < appState.smoothScroll.ignoreScrollUntil || Math.abs(actualY - appState.smoothScroll.lastAppliedY) < 6) {
+              return;
+            }
+            // Genuine external scrollbar drag
+            appState.smoothScroll.active = false;
+          }
+          appState.smoothScroll.current = actualY;
+          appState.smoothScroll.target = actualY;
+          appState.smoothScroll.lastAppliedY = actualY;
+        },
+        { passive: true }
+      );
+
+      // Weighted mouse wheel & trackpad inertia
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (!appState.smoothScroll.enabled || appState.drawerOpen) return;
+          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+          e.preventDefault();
+          const mult = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight * 0.85 : 1;
+          const rawDelta = e.deltaY * mult;
+          const delta = Math.max(-460, Math.min(460, rawDelta * 1.08));
+
+          if (!appState.smoothScroll.active) {
+            const nowY = window.scrollY || 0;
+            appState.smoothScroll.current = nowY;
+            appState.smoothScroll.target = nowY;
+          }
+          appState.smoothScroll.target = Math.max(0, Math.min(getMaxScrollY(), appState.smoothScroll.target + delta));
+          appState.smoothScroll.active = true;
+        },
+        { passive: false }
+      );
+
+      // Smooth keyboard scrolling (Arrow / PageUp / PageDown / Space)
+      window.addEventListener("keydown", (e) => {
+        if (!appState.smoothScroll.enabled || appState.drawerOpen) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+        let step = 0;
+        if (e.key === "ArrowDown") step = 120;
+        else if (e.key === "ArrowUp") step = -120;
+        else if (e.key === "PageDown" || (e.key === " " && !e.shiftKey)) step = window.innerHeight * 0.82;
+        else if (e.key === "PageUp" || (e.key === " " && e.shiftKey)) step = -window.innerHeight * 0.82;
+        else if (e.key === "Home") {
+          e.preventDefault();
+          smoothScrollToY(0);
+          return;
+        } else if (e.key === "End") {
+          e.preventDefault();
+          smoothScrollToY(getMaxScrollY());
+          return;
+        }
+
+        if (step !== 0) {
+          e.preventDefault();
+          if (!appState.smoothScroll.active) {
+            appState.smoothScroll.current = window.scrollY || 0;
+            appState.smoothScroll.target = appState.smoothScroll.current;
+          }
+          appState.smoothScroll.target = Math.max(0, Math.min(getMaxScrollY(), appState.smoothScroll.target + step));
+          appState.smoothScroll.active = true;
+        }
+      });
+
+      // Dock controls
+      const toggleBtn = document.getElementById("scroll-mode-toggle");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          appState.smoothScroll.enabled = !appState.smoothScroll.enabled;
+          appState.smoothScroll.active = false;
+          toggleBtn.textContent = appState.smoothScroll.enabled ? "Mouse: Smooth" : "Mouse: Native";
+          showToast(appState.smoothScroll.enabled ? "Smooth mouse inertia enabled" : "Native browser scrolling enabled");
+        });
+      }
+
+      const downBtn = document.getElementById("scroll-step-down");
+      if (downBtn) {
+        downBtn.addEventListener("click", () => {
+          const base = appState.smoothScroll.active ? appState.smoothScroll.target : window.scrollY || 0;
+          smoothScrollToY(base + window.innerHeight * 0.78);
+        });
+      }
+
+      const topBtn = document.getElementById("scroll-to-top");
+      if (topBtn) {
+        topBtn.addEventListener("click", () => smoothScrollToY(0));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. ZERO-REFLOW GPU SCROLL CHOREOGRAPHY
+    // -------------------------------------------------------------------------
+    const scrollUiCache = {
+      activeRailIdx: -1,
+      activeCineFrame: -1,
+      headerScrolled: false,
+      lastIntroProg: -1,
+      lastFooterCtrlY: -1,
+      lastCineProg: -1,
+      elasticSettled: true,
+    };
+
+    function updateScrollChoreography(sy, velSmooth) {
+      const vh = window.innerHeight || 800;
+      const maxS = Math.max(1, getMaxScrollY());
+      const progress = Math.max(0, Math.min(1, sy / maxS));
+
+      // Header subtle backdrop contrast
+      const shouldBg = sy > 36;
+      if (shouldBg !== scrollUiCache.headerScrolled) {
+        scrollUiCache.headerScrolled = shouldBg;
+        const hdr = document.getElementById("site-header");
+        if (hdr) hdr.style.backgroundColor = shouldBg ? "rgba(7, 7, 10, 0.84)" : "transparent";
+      }
+
+      // Top hairline progress (GPU scaleX)
+      if (cachedDom.scrollProgressBar) {
+        cachedDom.scrollProgressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      // Tactile velocity halo & bottom-right momentum bar (GPU scaleX)
+      const velAbs = Math.min(1, Math.abs(velSmooth) / 26);
+      if (cachedDom.scrollHalo) {
+        cachedDom.scrollHalo.style.opacity = (velAbs * 0.85).toFixed(3);
+      }
+      if (cachedDom.momentumFill) {
+        cachedDom.momentumFill.style.transform = `scaleX(${velAbs.toFixed(3)})`;
+      }
+
+      // Footer arch flattens smoothly as user approaches bottom
+      if (cachedDom.footerArchPath) {
+        const dist = layoutMetrics.footerTop - (sy + vh);
+        const curveRatio = Math.max(0, Math.min(1, (dist + 260) / 520));
+        const ctrlY = Math.round(120 - curveRatio * 116);
+        if (ctrlY !== scrollUiCache.lastFooterCtrlY) {
+          scrollUiCache.lastFooterCtrlY = ctrlY;
+          cachedDom.footerArchPath.setAttribute("d", `M0,120 Q720,${ctrlY} 1440,120 L1440,120 L0,120 Z`);
+        }
+      }
+
+      if (appState.currentRoute !== "home") return;
+
+      // 1. Hero subtle glide & fade
+      if (cachedDom.heroParallaxInner && sy <= vh * 1.25) {
+        const hf = Math.max(0, Math.min(1, sy / vh));
+        const yOff = hf * -54;
+        const sc = 1 - hf * 0.035;
+        const op = Math.max(0.15, 1 - hf * 0.72);
+        cachedDom.heroParallaxInner.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+        cachedDom.heroParallaxInner.style.opacity = op.toFixed(3);
+      }
+
+      // 2. Scroll-scrubbed word-by-word intro reveal (100% GPU opacity + transform)
+      if (cachedDom.scrubWords.length > 0) {
+        const start = layoutMetrics.introTop - vh * 0.82;
+        const span = Math.max(220, layoutMetrics.introHeight * 0.78);
+        const introProg = Math.max(0, Math.min(1, (sy - start) / span));
+        if (Math.abs(introProg - scrollUiCache.lastIntroProg) > 0.0005) {
+          scrollUiCache.lastIntroProg = introProg;
+          const total = cachedDom.scrubWords.length;
+          for (let i = 0; i < total; i++) {
+            const wordStart = (i / total) * 0.86;
+            const local = Math.max(0, Math.min(1, (introProg - wordStart) / 0.14));
+            const el = cachedDom.scrubWords[i];
+            el.style.opacity = (0.16 + local * 0.84).toFixed(3);
+            el.style.transform = `translate3d(0, ${((1 - local) * 5).toFixed(2)}px, 0)`;
+          }
+        }
+      }
+
+      // 3. Sticky 3-Frame Scroll-Scrubbed Cinematic Chapter
+      if (cachedDom.cinePanels.length === 3) {
+        const p = Math.max(0, Math.min(1, (sy - layoutMetrics.framesTop) / layoutMetrics.framesSpan));
+        if (Math.abs(p - scrollUiCache.lastCineProg) > 0.0004) {
+          scrollUiCache.lastCineProg = p;
+          const activeIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+
+          if (cachedDom.cineProgressBar) cachedDom.cineProgressBar.style.transform = `scaleX(${p.toFixed(4)})`;
+          if (cachedDom.cineProgressPct) cachedDom.cineProgressPct.textContent = `${String(Math.round(p * 100)).padStart(2, "0")}%`;
+          if (cachedDom.cineWatermark) {
+            cachedDom.cineWatermark.style.transform = `translate3d(${(-p * 36).toFixed(1)}px, ${(p * 22).toFixed(1)}px, 0)`;
+          }
+
+          if (activeIdx !== scrollUiCache.activeCineFrame) {
+            scrollUiCache.activeCineFrame = activeIdx;
+            if (cachedDom.cineCounter) cachedDom.cineCounter.textContent = `FRAME 0${activeIdx + 1} / 03`;
+            if (cachedDom.cineWatermark) cachedDom.cineWatermark.textContent = `0${activeIdx + 1}`;
+            cachedDom.cinePills.forEach((pill, i) => {
+              pill.classList.toggle("text-zinc-100", i === activeIdx);
+            });
+          }
+
+          const centers = [0.16, 0.5, 0.84];
+          for (let i = 0; i < 3; i++) {
+            const panel = cachedDom.cinePanels[i];
+            const dist = p - centers[i];
+            let op = Math.max(0, 1 - Math.abs(dist) / 0.24);
+            if (i === 0 && p < centers[0]) op = 1;
+            if (i === 2 && p > centers[2]) op = 1;
+            const yShift = dist * -44;
+            panel.style.opacity = op.toFixed(3);
+            panel.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0)`;
+            panel.classList.toggle("is-front", i === activeIdx);
+          }
+        }
+      }
+
+      // 4. Scroll-drawn Experience Ledger Spine (GPU scaleY)
+      if (cachedDom.spineFill) {
+        const sp = Math.max(0, Math.min(1, (sy + vh * 0.55 - layoutMetrics.timelineTop) / Math.max(1, layoutMetrics.timelineHeight)));
+        cachedDom.spineFill.style.transform = `scaleY(${sp.toFixed(4)})`;
+      }
+
+      // 5. Subtle elastic velocity tilt on grids/lists
+      const elasticSkew = Math.max(-1.25, Math.min(1.25, velSmooth * 0.042));
+      if (Math.abs(elasticSkew) > 0.015) {
+        scrollUiCache.elasticSettled = false;
+        const skewStr = `skewY(${elasticSkew.toFixed(3)}deg)`;
+        for (let i = 0; i < cachedDom.elasticEls.length; i++) {
+          cachedDom.elasticEls[i].style.transform = skewStr;
+        }
+      } else if (!scrollUiCache.elasticSettled) {
+        scrollUiCache.elasticSettled = true;
+        for (let i = 0; i < cachedDom.elasticEls.length; i++) {
+          cachedDom.elasticEls[i].style.transform = "";
+        }
+      }
+
+      // 6. Right-edge section indicator rail
+      let bestIdx = 0;
+      const probeY = sy + vh * 0.36;
+      for (let i = 0; i < layoutMetrics.sectionTops.length; i++) {
+        if (probeY >= layoutMetrics.sectionTops[i].top) bestIdx = i;
+      }
+      if (bestIdx !== scrollUiCache.activeRailIdx) {
+        scrollUiCache.activeRailIdx = bestIdx;
+        cachedDom.railItems.forEach((item, i) => item.classList.toggle("is-active", i === bestIdx));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. INTERACTIONS: MAGNETIC BUTTONS, SPOTLIGHTS, REVEALS & DUBAI CLOCK
+    // -------------------------------------------------------------------------
+    function initMagneticButtons() {
+      document.querySelectorAll(".magnetic-btn").forEach((btn) => {
+        btn.addEventListener("mousemove", (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width * 0.5)) * 0.28;
+          const dy = (e.clientY - (r.top + r.height * 0.5)) * 0.28;
+          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "";
+        });
+      });
+    }
+
+    function initSpotlightTracking() {
+      document.addEventListener("mousemove", (e) => {
+        const card = e.target.closest && e.target.closest(".spotlight-card");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        card.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }, { passive: true });
+    }
+
+    let revealObserver = null;
+    function observeSmoothReveals() {
+      if (revealObserver) revealObserver.disconnect();
+      if (!("IntersectionObserver" in window)) {
+        document.querySelectorAll(".reveal-up").forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll(".reveal-up").forEach((el) => revealObserver.observe(el));
+    }
+
+    function startDubaiClock() {
+      const update = () => {
+        try {
+          const fmt = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Dubai",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          });
+          const text = `${fmt.format(new Date())} GST`;
+          document.querySelectorAll(".live-dubai-clock").forEach((el) => {
+            el.textContent = text;
+          });
+        } catch (err) {
+          // Fallback if Intl timezone unavailable
+        }
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. MAIN UNIFIED 120FPS RENDER LOOP
+    // -------------------------------------------------------------------------
+    let lastFrameTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const time = now * 0.001;
+
+      // 1. Silky Frame-Rate-Independent Smooth Scroll Step
+      let activeScrollY = window.scrollY || 0;
+      if (appState.smoothScroll.enabled && appState.smoothScroll.active) {
+        const prevY = appState.smoothScroll.current;
+        appState.smoothScroll.current = damp(
+          appState.smoothScroll.current,
+          appState.smoothScroll.target,
+          appState.smoothScroll.lambda,
+          dt
+        );
+
+        if (Math.abs(appState.smoothScroll.target - appState.smoothScroll.current) < 0.15) {
+          appState.smoothScroll.current = appState.smoothScroll.target;
+          appState.smoothScroll.active = false;
+        }
+
+        const nextY = appState.smoothScroll.current;
+        appState.smoothScroll.lastAppliedY = nextY;
+        appState.smoothScroll.ignoreScrollUntil = now + 120;
+        window.scrollTo(0, nextY);
+        activeScrollY = nextY;
+        appState.scrollVelocity = activeScrollY - prevY;
+      } else {
+        appState.scrollVelocity = activeScrollY - appState.lastScrollY;
+      }
+      appState.lastScrollY = activeScrollY;
+      appState.scrollVelSmooth = damp(appState.scrollVelSmooth, appState.scrollVelocity, 6.5, dt);
+
+      // Inject subtle angular momentum into the background 3D DNA helix on scroll
+      appState.dnaAngle += appState.scrollVelSmooth * 0.00055;
+
+      // 2. Zero-Reflow GPU Scroll Choreography
+      updateScrollChoreography(activeScrollY, appState.scrollVelSmooth);
+
+      // 3. Smooth Hollow Cursor Damping
+      if (appState.cursor.visible && cachedDom.cursorDot && cachedDom.cursorRing) {
+        appState.cursor.x = damp(appState.cursor.x, appState.mouse.x, 28, dt);
+        appState.cursor.y = damp(appState.cursor.y, appState.mouse.y, 28, dt);
+        appState.cursor.ringX = damp(appState.cursor.ringX, appState.mouse.x, 11, dt);
+        appState.cursor.ringY = damp(appState.cursor.ringY, appState.mouse.y, 11, dt);
+
+        cachedDom.cursorDot.style.transform = `translate3d(${appState.cursor.x.toFixed(1)}px, ${appState.cursor.y.toFixed(1)}px, 0)`;
+        cachedDom.cursorRing.style.transform = `translate3d(${appState.cursor.ringX.toFixed(1)}px, ${appState.cursor.ringY.toFixed(1)}px, 0)`;
+      }
+
+      // 4. Normalized Mouse Velocity for WebGL Silk Shader
+      const mx = appState.mouse.x / Math.max(1, window.innerWidth);
+      const my = 1 - appState.mouse.y / Math.max(1, window.innerHeight);
+      const dxm = mx - appState.normMouse.x;
+      const dym = my - appState.normMouse.y;
+      const instVel = Math.min(1.5, Math.hypot(dxm, dym) * 28);
+      appState.normMouse.prevX = damp(appState.normMouse.prevX, appState.normMouse.x, 5.5, dt);
+      appState.normMouse.prevY = damp(appState.normMouse.prevY, appState.normMouse.y, 5.5, dt);
+      appState.normMouse.x = damp(appState.normMouse.x, mx, 10, dt);
+      appState.normMouse.y = damp(appState.normMouse.y, my, 10, dt);
+      appState.normMouse.vel = damp(appState.normMouse.vel, instVel, 6, dt);
+
+      // 5. Render Obsidian Liquid-Silk WebGL Stage
+      if (webglHero.ready) {
+        const u = webglHero.fluidUniforms;
+        u.uTime.value = time;
+        u.uMouse.value.set(appState.normMouse.x, appState.normMouse.y);
+        u.uPrevMouse.value.set(appState.normMouse.prevX, appState.normMouse.prevY);
+        u.uVelocity.value = appState.normMouse.vel;
+        u.uScroll.value = activeScrollY * 0.0014;
+        u.uScrollVel.value = appState.scrollVelSmooth;
+        webglHero.renderer.render(webglHero.scene, webglHero.camera);
+      }
+
+      // 6. Render Very Dim, Zero-Lag 3D Bokeh DNA Helix
+      drawDim3DDnaHelix(time, activeScrollY, appState.scrollVelSmooth, appState.normMouse);
+
+      // 7. Hero Infinite Scroll-Velocity Marquee
+      if (appState.currentRoute === "home" && cachedDom.marqueeTrack) {
+        if (!appState.marqueeWidth && cachedDom.marqueeChunk) {
+          appState.marqueeWidth = cachedDom.marqueeChunk.offsetWidth || 0;
+        }
+        if (appState.marqueeWidth > 0) {
+          const speed = 56 + appState.scrollVelSmooth * 7.5;
+          appState.marqueeOffset -= speed * dt;
+          while (appState.marqueeOffset <= -appState.marqueeWidth) appState.marqueeOffset += appState.marqueeWidth;
+          while (appState.marqueeOffset > 0) appState.marqueeOffset -= appState.marqueeWidth;
+          const skewX = Math.max(-6, Math.min(6, appState.scrollVelSmooth * -0.22));
+          cachedDom.marqueeTrack.style.transform = `translate3d(${appState.marqueeOffset.toFixed(1)}px, 0, 0) skewX(${skewX.toFixed(2)}deg)`;
+        }
+      }
+
+      // 8. Elastic Curved Navigation Drawer Morph & Flow-Field
+      if (cachedDom.drawerCurvePath) {
+        appState.drawerCurve = damp(appState.drawerCurve, appState.drawerCurveTarget, 7, dt);
+        const bulge = Math.round(100 - appState.drawerCurve * 85);
+        cachedDom.drawerCurvePath.setAttribute("d", `M100,0 L100,1000 L100,1000 Q${bulge},500 100,0 Z`);
+      }
+      if (appState.drawerOpen) {
+        drawMenuFieldCanvas(time);
+      }
+
+      // 9. Zero-Reflow Viewport-Culled Card Visualizers (IntersectionObserver)
+      if (appState.currentRoute === "home") {
+        for (let i = 0; i < featuredCanvases.length; i++) {
+          const obj = featuredCanvases[i];
+          if (obj.inView) {
+            drawProceduralViz(obj.ctx, obj.w, obj.h, obj.vizType, time);
+          }
+        }
+      } else if (appState.currentRoute === "work") {
+        for (let i = 0; i < archiveMiniCanvases.length; i++) {
+          const obj = archiveMiniCanvases[i];
+          if (obj.inView) {
+            drawProceduralViz(obj.ctx, obj.w, obj.h, obj.vizType, time);
+          }
+        }
+      } else if (appState.currentRoute === "project" && canvases.detail.ctx) {
+        const proj = SITE_CONFIG.projects.find((p) => p.id === appState.currentProjectId) || SITE_CONFIG.projects[0];
+        drawProceduralViz(canvases.detail.ctx, canvases.detail.w, canvases.detail.h, proj.vizType, time);
+      }
+
+      // 10. Interactive 3D WebGL Monogram Sculpture (About Page)
+      if (appState.currentRoute === "about" && webglMonogram.ready) {
+        if (!appState.monogramDrag.down) {
+          appState.monogramDrag.velX = damp(appState.monogramDrag.velX, 0.0018, 3.5, dt);
+          appState.monogramDrag.velY = damp(appState.monogramDrag.velY, 0.0055, 3.5, dt);
+        }
+        appState.monogramDrag.rotX += appState.monogramDrag.velX;
+        appState.monogramDrag.rotY += appState.monogramDrag.velY;
+        webglMonogram.group.rotation.x = appState.monogramDrag.rotX;
+        webglMonogram.group.rotation.y = appState.monogramDrag.rotY;
+        webglMonogram.renderer.render(webglMonogram.scene, webglMonogram.camera);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. INITIALIZATION & EVENT BINDINGS
+    // -------------------------------------------------------------------------
+    function initApp() {
+      buildSlashMatrix();
+      buildScrubParagraph();
+      renderFeaturedDepthGrid();
+      renderSelectedWorkList();
+      renderWorkArchiveGrid();
+      renderExperienceAndEducation();
+      renderCertifications("all");
+      renderSkillsCloud();
+      populateProjectDetail("gemini");
+
+      const countEl = document.getElementById("all-work-count");
+      if (countEl) countEl.textContent = `0${SITE_CONFIG.projects.length}`;
+
+      canvases.detail.el = document.getElementById("detail-viz-canvas");
+      if (canvases.detail.el) canvases.detail.ctx = canvases.detail.el.getContext("2d");
+      canvases.menuField.el = document.getElementById("menu-field-canvas");
+      if (canvases.menuField.el) canvases.menuField.ctx = canvases.menuField.el.getContext("2d");
+
+      initMainWebGLStage();
+      initDnaBokehCanvas();
+      initMonogramWebGL();
+      refreshCachedDom();
+      resizeAllCanvases();
+      measureLayoutMetrics();
+      initMagneticButtons();
+      initSpotlightTracking();
+      initButteryWheelScroll();
+      observeSmoothReveals();
+      startDubaiClock();
+      runInitialPreloader();
+
+      // Navigation buttons
+      document.querySelectorAll(".nav-link-btn, .drawer-nav-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const r = btn.getAttribute("data-route");
+          if (r) navigateTo(r);
+        });
+      });
+
+      // Hamburger & Drawer toggles
+      const hamBtn = document.getElementById("hamburger-toggle");
+      const closeBtn = document.getElementById("drawer-close-btn");
+      const backdrop = document.getElementById("nav-drawer-backdrop");
+      if (hamBtn) hamBtn.addEventListener("click", () => setDrawerOpen(!appState.drawerOpen));
+      if (closeBtn) closeBtn.addEventListener("click", () => setDrawerOpen(false));
+      if (backdrop) backdrop.addEventListener("click", () => setDrawerOpen(false));
+
+      // Hero Scroll CTA & Right-edge Section Rail jumps
+      const heroScrollCta = document.getElementById("hero-scroll-cta");
+      if (heroScrollCta) {
+        heroScrollCta.addEventListener("click", () => {
+          const target = document.getElementById("intro-section");
+          if (target) smoothScrollToY(target.getBoundingClientRect().top + window.scrollY - 60);
+        });
+      }
+
+      document.querySelectorAll(".rail-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sel = btn.getAttribute("data-jump");
+          const el = sel ? document.querySelector(sel) : null;
+          if (el) smoothScrollToY(el.getBoundingClientRect().top + window.scrollY - 40);
+        });
+      });
+
+      // Certification Filter Buttons
+      document.querySelectorAll(".cert-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const filter = btn.getAttribute("data-cert-filter") || "all";
+          document.querySelectorAll(".cert-filter-btn").forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? "cert-filter-btn px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase bg-zinc-100 text-zinc-950 transition-colors"
+              : "cert-filter-btn px-4 py-2 rounded-full text-xs font-mono tracking-wider uppercase border border-white/15 text-zinc-300 hover:border-white/40 transition-colors";
+          });
+          renderCertifications(filter);
+          measureLayoutMetrics();
+        });
+      });
+
+      // One-Click Copy Email Buttons
+      document.querySelectorAll(".copy-email-btn").forEach((btn) => {
+        btn.addEventListener("click", () => copyTextToClipboard(SITE_CONFIG.email));
+      });
+
+      // Contact Form Handler (Zero alert())
+      const form = document.getElementById("contact-form");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = (document.getElementById("c-name")?.value || "").trim();
+          const email = (document.getElementById("c-email")?.value || "").trim();
+          const topic = (document.getElementById("c-topic")?.value || "Portfolio Inquiry").trim();
+          const message = (document.getElementById("c-message")?.value || "").trim();
+          const body = `From: ${name} (${email})\n\n${message}`;
+          const mailto = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(body)}`;
+          window.location.href = mailto;
+          showToast("Message draft prepared for " + SITE_CONFIG.email);
+          form.reset();
+        });
+      }
+
+      // Precision Hollow Cursor Tracking
+      window.addEventListener(
+        "mousemove",
+        (e) => {
+          appState.mouse.x = e.clientX;
+          appState.mouse.y = e.clientY;
+          if (!appState.cursor.visible && cachedDom.cursorDot && cachedDom.cursorRing) {
+            appState.cursor.visible = true;
+            appState.cursor.x = e.clientX;
+            appState.cursor.y = e.clientY;
+            appState.cursor.ringX = e.clientX;
+            appState.cursor.ringY = e.clientY;
+            cachedDom.cursorDot.style.opacity = "1";
+            cachedDom.cursorRing.style.opacity = "1";
+          }
+          const interactive = e.target.closest && e.target.closest("a, button, .depth-card, .work-row, .spotlight-card, input, textarea");
+          document.body.classList.toggle("cursor-hover", Boolean(interactive));
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("mouseleave", () => {
+        appState.cursor.visible = false;
+        if (cachedDom.cursorDot) cachedDom.cursorDot.style.opacity = "0";
+        if (cachedDom.cursorRing) cachedDom.cursorRing.style.opacity = "0";
+      });
+
+      // Resize Handling
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resizeAllCanvases();
+          measureLayoutMetrics();
+          updateScrollChoreography(window.scrollY || 0, 0);
+        }, 80);
+      });
+
+      // Re-measure once web fonts finish loading
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          measureLayoutMetrics();
+          updateScrollChoreography(window.scrollY || 0, 0);
+        });
+      }
+
+      // Start unified 120fps render loop
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("load", initApp);
+  </script>
+</body>
+</html>
